@@ -1,0 +1,511 @@
+/* ============================================================
+   Content panel — Apex UI tokens, Ember theme (#FF5A1F), Geist.
+   Separate from the site's globals.css: the panel has its own
+   root layout, so the two stylesheets never load together.
+   Layers: raw palette → semantic tokens → Tailwind theme.
+   Token names keep their light-mode meaning and flip in .dark,
+   so components never need dark: overrides.
+   ============================================================ */
+@import "tailwindcss" source(none);
+@source "./";
+@source "../../components/panel";
+
+@custom-variant dark (&:where(.dark, .dark *));
+/* Screens with room for the whole overview at once: there it fills the window and the page does not scroll. */
+@custom-variant one-screen (@media (min-width: 80rem) and (min-height: 44rem));
+/* Tall enough for the cards to end above the floating quick actions button. */
+@custom-variant one-screen-tall (@media (min-width: 80rem) and (min-height: 64rem));
+@custom-variant one-screen-wide (@media (min-width: 120rem) and (min-height: 44rem));
+
+:root {
+  /* ---- raw palette ---- */
+  --gray-950: #171717;
+  --gray-900: #1c1c1c;
+  --gray-800: #262626;
+  --gray-700: #333333;
+  --gray-600: #5c5c5c;
+  --gray-500: #7b7b7b;
+  --gray-550: #6b6b6b; /* added step: the lightest grey that keeps 4.5:1 for small text on white, weak-50 and soft tints */
+  --gray-400: #a3a3a3;
+  --gray-300: #d1d1d1;
+  --gray-200: #ebebeb;
+  --gray-100: #f5f5f5;
+  --gray-50: #f7f7f7;
+  --gray-0: #ffffff;
+  --neutral-alpha-24: #99a0ae3d;
+  --neutral-alpha-16: #99a0ae29;
+  --neutral-alpha-10: #99a0ae1a;
+
+  --ember-950: #511401;
+  --ember-900: #711f00;
+  --ember-800: #982c00;
+  --ember-700: #bf3b01;
+  --ember-600: #e45321;
+  --ember-500: #ff5a1f;
+  --ember-400: #ff9b7d;
+  --ember-300: #ffc0ad;
+  --ember-200: #fed9ce;
+  --ember-100: #fddfd6;
+  --ember-50: #fcede9;
+  --ember-alpha-24: #fe6e403d;
+  --ember-alpha-16: #fe6e4029;
+  --ember-alpha-10: #fe6e401a;
+
+  --blue-950: #122368;
+  --blue-500: #335cff;
+  --blue-400: #6895ff;
+  --blue-200: #c0d5ff;
+  --blue-50: #ebf1ff;
+  --blue-alpha-24: #476cff3d;
+  --blue-alpha-16: #476cff29;
+
+  --orange-950: #71330a;
+  --orange-600: #e16614;
+  --orange-500: #fa7319;
+  --orange-400: #ffa468;
+  --orange-200: #ffd9c0;
+  --orange-50: #fff3eb;
+  --orange-alpha-24: #fa73193d;
+  --orange-alpha-16: #fa731929;
+
+  --red-950: #681219;
+  --red-700: #d02533;
+  --red-600: #e93544;
+  --red-500: #fb3748;
+  --red-400: #ff6875;
+  --red-200: #ffc0c5;
+  --red-50: #ffebec;
+  --red-alpha-24: #fb37483d;
+  --red-alpha-16: #fb374829;
+  --red-alpha-10: #fb37481a;
+
+  --green-950: #0b4627;
+  --green-600: #1daf61;
+  --green-500: #1fc16b;
+  --green-400: #3ee089;
+  --green-200: #c2f5da;
+  --green-50: #e3f7ec;
+  --green-alpha-24: #1fc16b3d;
+  --green-alpha-16: #1fc16b29;
+
+  /* ---- semantic tokens (light) ---- */
+  --static-black: var(--gray-950);
+  --static-white: var(--gray-0);
+
+  --bg-strong-950: var(--gray-950);
+  --bg-surface-800: var(--gray-800);
+  --bg-sub-300: var(--gray-300);
+  --bg-soft-200: var(--gray-200);
+  --bg-weak-50: var(--gray-50);
+  --bg-white-0: var(--gray-0);
+
+  --text-strong-950: var(--gray-950);
+  --text-sub-600: var(--gray-600);
+  --text-soft-400: var(--gray-550); /* not gray-400 (2.5:1) or gray-500 (4.2:1): soft text is still text and must reach 4.5:1 */
+  --text-disabled-300: var(--gray-300);
+  --text-white-0: var(--gray-0);
+
+  --icon-strong-950: var(--gray-950);
+  --icon-sub-600: var(--gray-600);
+  --icon-soft-400: var(--gray-400);
+  --icon-disabled-300: var(--gray-300);
+  --icon-white-0: var(--gray-0);
+
+  --stroke-strong-950: var(--gray-950);
+  --stroke-sub-300: var(--gray-300);
+  --stroke-soft-200: var(--gray-200);
+  --stroke-white-0: var(--gray-0);
+
+  /* Ember: dark text on the fill (6.2:1); ember-700 for Ember-coloured text on white (5.3:1). */
+  --primary-base: var(--ember-500);
+  --primary-dark: var(--ember-600);
+  --primary-darker: var(--ember-700);
+  --primary-text: var(--ember-700);
+  --primary-lighter: var(--ember-50);
+  --primary-alpha-24: var(--ember-alpha-24);
+  --primary-alpha-16: var(--ember-alpha-16);
+  --primary-alpha-10: var(--ember-alpha-10);
+
+  --faded-dark: var(--gray-800);
+  --faded-base: var(--gray-500);
+  --faded-light: var(--gray-200);
+  --faded-lighter: var(--gray-100);
+  --information-dark: var(--blue-950);
+  --information-base: var(--blue-500);
+  --information-light: var(--blue-200);
+  --information-lighter: var(--blue-50);
+  --warning-dark: var(--orange-950);
+  --warning-base: var(--orange-500);
+  --warning-light: var(--orange-200);
+  --warning-lighter: var(--orange-50);
+  --error-dark: var(--red-950);
+  --error-base: var(--red-500);
+  --error-text: var(--red-700);
+  --error-light: var(--red-200);
+  --error-lighter: var(--red-50);
+  --success-dark: var(--green-950);
+  --success-base: var(--green-500);
+  --success-light: var(--green-200);
+  --success-lighter: var(--green-50);
+
+  --overlay: #3333333d;
+  --focus-ring: 0 0 0 2px var(--bg-white-0), 0 0 0 4px var(--primary-base);
+  --focus-ring-error: 0 0 0 2px var(--bg-white-0), 0 0 0 4px var(--error-base);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --duration-hover: 200ms;
+
+  color-scheme: light;
+}
+
+.dark {
+  --bg-strong-950: var(--gray-0);
+  --bg-surface-800: var(--gray-200);
+  --bg-sub-300: var(--gray-600);
+  --bg-soft-200: var(--gray-700);
+  --bg-weak-50: var(--gray-800);
+  --bg-white-0: var(--gray-950);
+
+  --text-strong-950: var(--gray-0);
+  --text-sub-600: var(--gray-400);
+  --text-soft-400: var(--gray-400);
+  --text-disabled-300: var(--gray-600);
+  --text-white-0: var(--gray-950);
+
+  --icon-strong-950: var(--gray-0);
+  --icon-sub-600: var(--gray-400);
+  --icon-soft-400: var(--gray-500);
+  --icon-disabled-300: var(--gray-600);
+  --icon-white-0: var(--gray-950);
+
+  --stroke-strong-950: var(--gray-0);
+  --stroke-sub-300: var(--gray-600);
+  --stroke-soft-200: var(--gray-700);
+  --stroke-white-0: var(--gray-950);
+
+  --primary-text: var(--ember-400);
+  --primary-lighter: var(--ember-alpha-16);
+
+  --faded-dark: var(--gray-300);
+  --faded-light: var(--neutral-alpha-24);
+  --faded-lighter: var(--neutral-alpha-16);
+  --information-dark: var(--blue-400);
+  --information-light: var(--blue-alpha-24);
+  --information-lighter: var(--blue-alpha-16);
+  --warning-dark: var(--orange-400);
+  --warning-base: var(--orange-600);
+  --warning-light: var(--orange-alpha-24);
+  --warning-lighter: var(--orange-alpha-16);
+  --error-dark: var(--red-400);
+  --error-base: var(--red-600);
+  --error-text: var(--red-400);
+  --error-light: var(--red-alpha-24);
+  --error-lighter: var(--red-alpha-16);
+  --success-dark: var(--green-400);
+  --success-base: var(--green-600);
+  --success-light: var(--green-alpha-24);
+  --success-lighter: var(--green-alpha-16);
+
+  --overlay: #3333338f;
+  color-scheme: dark;
+}
+
+/* ---- Tailwind theme: only the system's own scales ---- */
+@theme {
+  --color-*: initial;
+  --radius-*: initial;
+  --shadow-*: initial;
+  --text-*: initial;
+
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, "SFMono-Regular", monospace;
+
+  --radius-4: 4px;
+  --radius-6: 6px;
+  --radius-8: 8px;
+  --radius-10: 10px;
+  --radius-12: 12px;
+  --radius-16: 16px;
+  --radius-20: 20px;
+  --radius-24: 24px;
+  --radius-full: 999px;
+
+  --shadow-regular-xs: 0 1px 2px 0 #0a0d1408;
+  --shadow-regular-sm: 0 2px 4px #1b1c1d0a;
+  --shadow-regular-md: 0 16px 32px -12px #0e121b1a;
+  --shadow-toggle: 0 6px 10px 0 #0e121b0f, 0 2px 4px 0 #0e121b08;
+  --shadow-tooltip: 0 12px 24px 0 #0e121b0f, 0 1px 2px 0 #0e121b08;
+  --shadow-floating: 0 16px 32px -8px #0e121b3d, 0 4px 8px 0 #0e121b1f;
+
+  /* Type: Title 500 · Label 500 · Paragraph 400 · Subheading 500, uppercase. Letter spacing 0 (Geist). */
+  --text-title-h4: 2rem;
+  --text-title-h4--line-height: 2.5rem;
+  --text-title-h4--font-weight: 500;
+  --text-title-h5: 1.5rem;
+  --text-title-h5--line-height: 2rem;
+  --text-title-h5--font-weight: 500;
+  --text-title-h6: 1.25rem;
+  --text-title-h6--line-height: 1.75rem;
+  --text-title-h6--font-weight: 500;
+  --text-label-lg: 1.125rem;
+  --text-label-lg--line-height: 1.5rem;
+  --text-label-lg--font-weight: 500;
+  --text-label-md: 1rem;
+  --text-label-md--line-height: 1.5rem;
+  --text-label-md--font-weight: 500;
+  --text-label-sm: 0.875rem;
+  --text-label-sm--line-height: 1.25rem;
+  --text-label-sm--font-weight: 500;
+  --text-label-xs: 0.75rem;
+  --text-label-xs--line-height: 1rem;
+  --text-label-xs--font-weight: 500;
+  --text-paragraph-md: 1rem;
+  --text-paragraph-md--line-height: 1.5rem;
+  --text-paragraph-md--font-weight: 400;
+  --text-paragraph-sm: 0.875rem;
+  --text-paragraph-sm--line-height: 1.25rem;
+  --text-paragraph-sm--font-weight: 400;
+  --text-paragraph-xs: 0.75rem;
+  --text-paragraph-xs--line-height: 1rem;
+  --text-paragraph-xs--font-weight: 400;
+  --text-subheading-xs: 0.75rem;
+  --text-subheading-xs--line-height: 1rem;
+  --text-subheading-xs--font-weight: 500;
+  --text-subheading-xs--letter-spacing: 0.04em;
+  --text-subheading-2xs: 0.6875rem;
+  --text-subheading-2xs--line-height: 0.75rem;
+  --text-subheading-2xs--font-weight: 500;
+  --text-subheading-2xs--letter-spacing: 0.02em;
+}
+
+@theme inline {
+  --color-transparent: transparent;
+  --color-current: currentColor;
+  --color-static-black: var(--static-black);
+  --color-static-white: var(--static-white);
+
+  --color-bg-strong-950: var(--bg-strong-950);
+  --color-bg-surface-800: var(--bg-surface-800);
+  --color-bg-sub-300: var(--bg-sub-300);
+  --color-bg-soft-200: var(--bg-soft-200);
+  --color-bg-weak-50: var(--bg-weak-50);
+  --color-bg-white-0: var(--bg-white-0);
+
+  --color-text-strong-950: var(--text-strong-950);
+  --color-text-sub-600: var(--text-sub-600);
+  --color-text-soft-400: var(--text-soft-400);
+  --color-text-disabled-300: var(--text-disabled-300);
+  --color-text-white-0: var(--text-white-0);
+
+  --color-icon-strong-950: var(--icon-strong-950);
+  --color-icon-sub-600: var(--icon-sub-600);
+  --color-icon-soft-400: var(--icon-soft-400);
+  --color-icon-disabled-300: var(--icon-disabled-300);
+  --color-icon-white-0: var(--icon-white-0);
+
+  --color-stroke-strong-950: var(--stroke-strong-950);
+  --color-stroke-sub-300: var(--stroke-sub-300);
+  --color-stroke-soft-200: var(--stroke-soft-200);
+  --color-stroke-white-0: var(--stroke-white-0);
+
+  --color-primary-base: var(--primary-base);
+  --color-primary-dark: var(--primary-dark);
+  --color-primary-darker: var(--primary-darker);
+  --color-primary-text: var(--primary-text);
+  --color-primary-lighter: var(--primary-lighter);
+  --color-primary-alpha-24: var(--primary-alpha-24);
+  --color-primary-alpha-16: var(--primary-alpha-16);
+  --color-primary-alpha-10: var(--primary-alpha-10);
+
+  --color-faded-dark: var(--faded-dark);
+  --color-faded-base: var(--faded-base);
+  --color-faded-light: var(--faded-light);
+  --color-faded-lighter: var(--faded-lighter);
+  --color-information-dark: var(--information-dark);
+  --color-information-base: var(--information-base);
+  --color-information-light: var(--information-light);
+  --color-information-lighter: var(--information-lighter);
+  --color-warning-dark: var(--warning-dark);
+  --color-warning-base: var(--warning-base);
+  --color-warning-light: var(--warning-light);
+  --color-warning-lighter: var(--warning-lighter);
+  --color-error-dark: var(--error-dark);
+  --color-error-base: var(--error-base);
+  --color-error-text: var(--error-text);
+  --color-error-light: var(--error-light);
+  --color-error-lighter: var(--error-lighter);
+  --color-success-dark: var(--success-dark);
+  --color-success-base: var(--success-base);
+  --color-success-light: var(--success-light);
+  --color-success-lighter: var(--success-lighter);
+  --color-overlay: var(--overlay);
+}
+
+@layer base {
+  /* Pan only, on every element: no pinch or double-tap zoom (lib/viewport.ts). */
+  * {
+    touch-action: pan-x pan-y;
+  }
+
+  /* Zoomed all the same: let the fingers undo it (zoom-lock.tsx). */
+  html[data-zoomed],
+  html[data-zoomed] * {
+    touch-action: manipulation;
+  }
+
+  html {
+    /* Height of the sticky page header on large screens, and where other sticky parts and scroll targets stop under it. */
+    --panel-header-h: 0px;
+    --panel-sticky-top: 1.5rem;
+    /* No rubber-band bounce: it moved the fixed sidebar and the sticky header with the page. */
+    overscroll-behavior-y: none;
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  @media (min-width: 64rem) {
+    html {
+      --panel-header-h: 5.5rem;
+      --panel-sticky-top: calc(var(--panel-header-h) + 1.5rem);
+    }
+  }
+
+  body {
+    min-height: 100dvh;
+    background: var(--bg-white-0);
+    color: var(--text-strong-950);
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+  }
+
+  /* iPhone: the page stands still and scrolls inside <body> (lib/box-scroll.ts). */
+  html[data-box-scroll] {
+    height: 100%;
+    overflow: hidden;
+  }
+
+  html[data-box-scroll] body {
+    position: fixed;
+    inset: 0;
+    min-height: 0;
+    overflow: hidden auto;
+    overscroll-behavior: contain;
+  }
+
+  ::selection {
+    background: var(--primary-alpha-24);
+  }
+
+  ::placeholder {
+    color: var(--text-soft-400);
+    opacity: 1;
+  }
+
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  summary {
+    cursor: pointer;
+  }
+
+  /* Keyboard focus: a 2px gap in the surface colour, then a 2px Ember ring (3.1:1 on white). */
+  :focus-visible {
+    outline: none;
+    box-shadow: var(--focus-ring);
+  }
+
+  dialog {
+    color: inherit;
+  }
+
+  dialog::backdrop {
+    background: var(--overlay);
+  }
+}
+
+/* Hover, focus and state changes ease out in 200ms; nothing animates layout. */
+@utility transition-ui {
+  transition-property: background-color, border-color, color, box-shadow, opacity, transform;
+  transition-duration: var(--duration-hover);
+  transition-timing-function: ease-out;
+}
+
+/* Text field shell shared by inputs, textareas and selects. */
+@utility field-shell {
+  width: 100%;
+  border-radius: 10px;
+  border: 1px solid var(--stroke-soft-200);
+  background: var(--bg-white-0);
+  color: var(--text-strong-950);
+  box-shadow: 0 1px 2px 0 #0a0d1408;
+  transition-property: background-color, border-color, box-shadow;
+  transition-duration: var(--duration-hover);
+  transition-timing-function: ease-out;
+
+  &:hover:not(:disabled):not(:focus-within) {
+    background: var(--bg-weak-50);
+    border-color: transparent;
+    box-shadow: none;
+  }
+
+  &:focus-within,
+  &:focus-visible {
+    border-color: var(--stroke-strong-950);
+    box-shadow: var(--focus-ring);
+    outline: none;
+  }
+
+  &[aria-invalid="true"],
+  &:has([aria-invalid="true"]) {
+    border-color: var(--error-base);
+  }
+
+  &:disabled,
+  &:has(:disabled) {
+    background: var(--bg-weak-50);
+    border-color: transparent;
+    box-shadow: none;
+    color: var(--text-disabled-300);
+  }
+}
+
+@keyframes panel-toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes panel-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* Quick actions leave their button in the corner and settle around it. */
+@keyframes panel-spread-in {
+  from {
+    opacity: 0;
+    transform: translate(var(--spread-x, 0), var(--spread-y, 0)) scale(0.92);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

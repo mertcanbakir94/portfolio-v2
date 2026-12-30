@@ -1,0 +1,929 @@
+@import "tailwindcss";
+
+/* `dark:` follows the visitor's theme (lib/theme.ts), not the device. Rarely needed: the tokens below flip by themselves. */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+/* ============================================================
+   DESIGN SYSTEM TOKENS — exact values from the Figma source
+   ============================================================ */
+@theme {
+  /* Two groups of colours.
+     Fixed: the same in both themes (ink, ink-2, ink-3, white, fog, line, accent, live). For content on
+     surfaces that never change: the dark panels, a project's own colours, images, full-screen viewers.
+     Themed: named by their role, with a light value here and a dark one under [data-theme="dark"] below.
+     Everything on the page, on a card or in a form uses these. */
+
+  /* ---- Fixed colours (Figma "1440w light") ---- */
+  --color-ink: #0a0a0a;        /* dark panels / primary text on light */
+  --color-ink-2: #141414;      /* raised dark surface */
+  --color-ink-3: #1c1c1c;      /* card on dark */
+  --color-fog: #8f8f8f;        /* muted on dark */
+  --color-white: #ffffff;      /* pure white (cards + text on dark) */
+  --color-accent: #ff5a1f;     /* ember accent (ratings) */
+  --color-accent-ink: #0a0a0a; /* text on the accent: every rule that changes --color-accent sets its pair */
+  --color-live: #3ee089;       /* "available" status dot (hero) */
+  --color-line: rgba(255, 255, 255, 0.14);
+
+  /* ---- Themed colours: light ---- */
+  --color-paper: #f5f5f5;      /* the page */
+  --color-paper-2: #ededed;    /* filled input, round button on a card */
+  --color-paper-3: #e2e2e2;    /* switch track, hover of a card-coloured control */
+  --color-surface: #ffffff;    /* card, light panel, form */
+  --color-inset: #f5f5f5;      /* chip or card inside a surface */
+  --color-inset-2: #ffffff;    /* what sits inside an inset card */
+  --color-panel: #0a0a0a;      /* the dark panels: white text in both themes */
+  --color-mist: #e8e8e8;       /* a band one step away from the page */
+  --color-fg: #0a0a0a;         /* text and icons */
+  --color-fog-ink: #6b6b6b;    /* muted text */
+  --color-line-ink: rgba(10, 10, 10, 0.10); /* hairline */
+  --color-solid: #0a0a0a;      /* primary button, selected chip, number mark */
+  --color-solid-hover: #1c1c1c;
+  --color-on-solid: #ffffff;   /* text on solid */
+  --color-danger: #b02e18;     /* error text and error outline */
+  --color-device: #0a0a0a;     /* bezel around a screen */
+
+  /* ---- Type families ---- */
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, "SFMono-Regular", monospace;
+
+  /* ---- Fluid type scale (tight negative tracking like Figma) ---- */
+  --text-hero: clamp(3.4rem, 17vw, 15.7rem);
+  --text-hero--line-height: 0.83;
+  /* Letter spacing is never tighter than -0.02em: larger negative values made the
+     biggest headings look cramped. tracking-tight follows the same cap. */
+  --tracking-tight: -0.02em;
+  --text-hero--letter-spacing: -0.02em;
+  --text-display: clamp(2.7rem, 0.6rem + 8.6vw, 9rem);
+  --text-display--line-height: 0.9;
+  --text-display--letter-spacing: -0.02em;
+  --text-h1: clamp(2.2rem, 1rem + 4.4vw, 4.25rem);
+  --text-h1--line-height: 1.02;
+  --text-h1--letter-spacing: -0.02em;
+  --text-h2: clamp(1.7rem, 1rem + 2.4vw, 2.9rem);
+  --text-h2--line-height: 1.06;
+  --text-h2--letter-spacing: -0.02em;
+  --text-lead: clamp(1.05rem, 0.9rem + 0.7vw, 1.45rem);
+  --text-lead--line-height: 1.28;
+  --text-lead--letter-spacing: -0.012em;
+  /* Text under a case-study heading: 16px on phones, 18px from 1024px up
+     (Figma: Website/Case/Lead 18). */
+  --text-sublead: clamp(1rem, 0.928rem + 0.308vw, 1.125rem);
+  --text-sublead--line-height: 1.4;
+  --text-sublead--letter-spacing: 0;
+
+  /* ---- Motion ---- */
+  --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-quint: cubic-bezier(0.83, 0, 0.17, 1);
+
+  /* ---- Rhythm / shape ---- */
+  --spacing-section: clamp(4.5rem, 3rem + 6vw, 9rem);
+  --radius-pill: 999px;
+}
+
+/* ---- Themed colours: dark ----
+   Surfaces step up in lightness: page (ink) < panel (ink-2) < surface (ink-3) < inset < inset-2.
+   Set on <html> by the script in lib/theme.ts before the first paint. */
+[data-theme="dark"] {
+  color-scheme: dark;
+  --color-paper: var(--color-ink);
+  --color-paper-2: #2a2a2a;
+  --color-paper-3: #333333;
+  --color-surface: var(--color-ink-3);
+  --color-inset: #2a2a2a;
+  --color-inset-2: #383838;
+  --color-panel: var(--color-ink-2);
+  --color-mist: var(--color-ink-2);
+  --color-fg: #f5f5f5;
+  --color-fog-ink: #a8a8a8;
+  --color-line-ink: rgba(255, 255, 255, 0.14);
+  --color-solid: #f5f5f5;
+  --color-solid-hover: #ffffff;
+  --color-on-solid: var(--color-ink);
+  --color-danger: #ff8f78;
+  --color-device: #4a4a4a;
+}
+
+/* While the theme changes nothing eases by itself; the page fades as one (lib/theme.ts). */
+[data-theme-switching] *, [data-theme-switching] *::before, [data-theme-switching] *::after { transition: none !important; }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: 0.3s; }
+
+/* Layout frame + grain */
+:root {
+  --noise: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  --frame: clamp(6px, 0.5vw, 10px);  /* outer gutter — Figma uses ~6-10px */
+  --header-h: 72px; /* open bar at the top of the page */
+  --safe-top: env(safe-area-inset-top, 0px); /* iOS status bar height (viewport-fit=cover); 0 elsewhere */
+  --slot-h: 60px;   /* compact floating slot after scrolling */
+  --radius-panel: 25px;
+  --site-accent: #ff5a1f; /* the site's ember where a case study has set --color-accent to its own colour */
+  --container: 1280px;
+  --sheet-bar: 60px; /* height of the floating bar in the case-study sheet */
+
+  /* Column system — the background grid lines draw exactly these columns.
+     Phone & tablet: 6 columns · desktop (≥1024px): 12 columns. */
+  --cols: 6;
+  --gutter: 12px; /* space between columns */
+  --pad: 16px;    /* page margin inside the frame */
+}
+@media (min-width: 640px) {
+  :root { --gutter: 16px; --pad: 24px; }
+}
+@media (min-width: 1024px) {
+  :root { --cols: 12; --gutter: 16px; --pad: 40px; } /* gutter 16: same as the Figma guide "Website (1440)" */
+}
+
+@layer base {
+  *, *::before, *::after { box-sizing: border-box; }
+  /* Pan only: no pinch or double-tap zoom (lib/viewport.ts). On every element, because Safari starts
+     over inside each box that scrolls or clips: a rule on html alone left those zoomable. */
+  * { touch-action: pan-x pan-y; }
+  /* zoomed all the same: let the fingers undo it (zoom-lock.tsx) */
+  html[data-zoomed], html[data-zoomed] * { touch-action: manipulation; }
+  html { -webkit-text-size-adjust: 100%; scroll-behavior: auto; }
+  body {
+    margin: 0;
+    background: var(--color-paper);
+    color: var(--color-fg);
+    font-family: var(--font-sans);
+    font-synthesis-weight: none;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    overflow-x: clip;
+  }
+  ::selection { background: var(--color-accent); color: #0a0a0a; }
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 3px;
+    border-radius: 6px;
+  }
+  [id] { scroll-margin-top: calc(var(--header-h) + var(--safe-top) + 16px); }
+  [tabindex="-1"]:focus { outline: none; }
+  a { color: inherit; text-decoration: none; }
+  /* no double-tap zoom delay, no grey tap flash — elements have their own :active states */
+  a, button, label, summary { -webkit-tap-highlight-color: transparent; }
+  button { font: inherit; color: inherit; background: none; border: none; cursor: pointer; }
+  h1, h2, h3, h4, p { margin: 0; }
+  input, textarea { font: inherit; color: inherit; }
+
+  html.lenis, html.lenis body { height: auto; }
+  .lenis.lenis-smooth { scroll-behavior: auto !important; }
+  .lenis.lenis-stopped { overflow: hidden; }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.001ms !important;
+      transition-duration: 0.001ms !important;
+      scroll-behavior: auto !important;
+    }
+    .rise, .rise-y, .pulse::after, .pop { animation: none !important; }
+  }
+}
+
+/* ============================================================
+   Frame / layout utilities
+   ============================================================ */
+.shell {
+  padding: var(--frame);
+  padding-top: calc(var(--header-h) + var(--safe-top) + var(--frame));
+  display: flex;
+  flex-direction: column;
+  gap: var(--frame);
+}
+.panel { border-radius: var(--radius-panel); overflow: clip; }
+.hero-h { min-height: calc(100svh - var(--header-h) - var(--safe-top) - var(--frame) * 2); }
+
+/* Home sections straight on the page grey. When one follows another there is no panel edge between them: one gap, not two. */
+.on-page { padding-block: var(--spacing-section); }
+.on-page + .on-page { padding-top: 0; }
+
+.frame { padding-inline: var(--pad); }
+.header-pad { padding-inline: calc(var(--frame) + var(--pad)); }
+
+/* Page-wide grain. No blend mode: blending a full-screen layer over the page makes the browser
+   re-blend every pixel on every scroll frame (Safari dropped frames on it). Its own layer, painted once. */
+.noise-fixed {
+  position: fixed; inset: 0; z-index: 70; pointer-events: none;
+  opacity: 0.025; background-image: var(--noise);
+  transform: translateZ(0);
+}
+.grain::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  border-radius: inherit; opacity: 0.12; mix-blend-mode: overlay;
+  background-image: var(--noise);
+}
+/* Column guides of the dark panels fade out softly at the panel's top and bottom edges. A mask rather
+   than a coloured overlay, so it works on any panel colour; eased stops keep both ends soft. */
+.grid-lines-fade {
+  --fade: linear-gradient(to bottom,
+    transparent 0%, rgb(0 0 0 / 0.25) 4%, rgb(0 0 0 / 0.6) 8%, rgb(0 0 0 / 0.88) 12%, #000 16%,
+    #000 84%, rgb(0 0 0 / 0.88) 88%, rgb(0 0 0 / 0.6) 92%, rgb(0 0 0 / 0.25) 96%, transparent 100%);
+  -webkit-mask-image: var(--fade);
+  mask-image: var(--fade);
+}
+/* heavier grain to emulate the dark photographic hero */
+.grain-strong::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  border-radius: inherit; opacity: 0.22; mix-blend-mode: overlay;
+  background-image: var(--noise);
+}
+
+.tabular { font-variant-numeric: tabular-nums; }
+.display { letter-spacing: -0.02em; line-height: 0.9; }
+
+
+/* First-screen entrance in pure CSS: content is visible without JS
+   and never waits for hydration (protects LCP). */
+@keyframes rise {
+  from { opacity: 0; transform: translateY(var(--rise, 28px)); }
+  to { opacity: 1; transform: none; }
+}
+.rise {
+  /* backwards: hidden during the delay, then hands control back so hover transforms work */
+  animation: rise 0.9s var(--ease-expo) backwards;
+  animation-delay: var(--d, 0ms);
+}
+/* Movement only, never hidden: for text that is the page's first meaningful paint (the hero's
+   role and lead), so it counts as painted at once and the largest contentful paint is not held
+   back by an entrance animation. */
+@keyframes rise-y {
+  from { transform: translateY(var(--rise, 28px)); }
+  to { transform: none; }
+}
+.rise-y {
+  animation: rise-y 0.9s var(--ease-expo) backwards;
+  animation-delay: var(--d, 0ms);
+}
+
+/* ---- Micro-interactions ---- */
+
+/* Underline that draws in from the left */
+.link-underline { position: relative; }
+.link-underline::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: 8px; height: 1.5px;
+  background: currentColor; transform: scaleX(0); transform-origin: right;
+  transition: transform 0.45s var(--ease-expo);
+}
+.link-underline:hover::after { transform: scaleX(1); transform-origin: left; }
+
+@keyframes pop {
+  0% { transform: scale(0.4); opacity: 0; }
+  60% { transform: scale(1.15); opacity: 1; }
+  100% { transform: scale(1); }
+}
+.pop { animation: pop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) both; }
+
+/* Availability pulse */
+@keyframes pulse-ring {
+  0% { transform: scale(1); opacity: 0.55; }
+  100% { transform: scale(2.6); opacity: 0; }
+}
+.pulse::after {
+  content: ""; position: absolute; inset: 0; border-radius: inherit;
+  background: currentColor; animation: pulse-ring 1.8s ease-out infinite;
+}
+
+.no-bar::-webkit-scrollbar { display: none; }
+.no-bar { scrollbar-width: none; }
+
+/* 1280px fixed content container (hero stays full-width) */
+.contain { width: 100%; max-width: var(--container); margin-inline: auto; }
+
+/* ---- Footer wordmark: edge to edge, cropped by the bottom of the page, fading out ---- */
+.footer-wordmark {
+  font-size: 14.4vw;   /* "Mert Can Bakır" ≈ 6.75em wide at -0.03em → spans the viewport */
+  height: 0.66em;      /* crop line: the lower part of the glyphs sits under the page edge */
+  margin-top: clamp(2.5rem, 6vw, 5.5rem);
+}
+/* Solid text colour at the top, dissolving into the page by the crop line (0.66 / 0.8 ≈ 82%). */
+.footer-wordmark__text {
+  margin: 0;
+  white-space: nowrap;
+  text-align: center;
+  font-weight: 600;
+  line-height: 0.8;
+  /* -0.06em made the "r" terminal touch the "t" crossbar at this size */
+  letter-spacing: -0.02em;
+  font-kerning: normal;
+  background-image: linear-gradient(to bottom, var(--color-fg) 12%, color-mix(in srgb, var(--color-fg) 55%, transparent) 48%, color-mix(in srgb, var(--color-fg) 12%, transparent) 72%, transparent 84%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* ---- Liquid glass (floating controls: case-study sheet bar, chapter bar) ----
+   Apple-style: a thin, clear lens rather than a frosted slab. Content stays visible
+   (light blur, boosted saturation/brightness); thickness comes from specular rims,
+   an inner glow and a diagonal sheen; a soft drop shadow lifts it off the page. */
+.liquid-glass {
+  position: relative;
+  isolation: isolate;
+  /* enough blur that text behind turns to soft shapes and never competes with the labels on top */
+  background: rgba(255, 255, 255, 0.5);
+  -webkit-backdrop-filter: blur(16px) saturate(190%) brightness(1.1);
+  backdrop-filter: blur(16px) saturate(190%) brightness(1.1);
+  box-shadow:
+    inset 0 1px 0.5px rgba(255, 255, 255, 0.95),   /* top specular edge */
+    inset 0 -1px 0.5px rgba(255, 255, 255, 0.45),  /* bottom rim catching light */
+    inset 1px 0 0 rgba(255, 255, 255, 0.35),
+    inset -1px 0 0 rgba(255, 255, 255, 0.35),
+    inset 0 0 18px rgba(255, 255, 255, 0.35),       /* glass thickness */
+    0 0 0 0.5px rgba(10, 10, 10, 0.06),             /* edge definition on white */
+    0 12px 32px -14px rgba(10, 10, 10, 0.32);       /* lift */
+  transition: background-color 0.3s var(--ease-expo), transform 0.3s var(--ease-expo);
+}
+/* diagonal sheen: brightest top-left, a faint return bottom-right */
+.liquid-glass::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.55) 0%,
+    rgba(255, 255, 255, 0.12) 30%,
+    rgba(255, 255, 255, 0) 55%,
+    rgba(255, 255, 255, 0.08) 80%,
+    rgba(255, 255, 255, 0.28) 100%
+  );
+}
+/* buttons inside a glass group: no fill of their own, a light press/hover lens */
+.glass-hit { transition: background-color 0.25s var(--ease-expo), transform 0.25s var(--ease-expo); }
+.glass-hit:hover { background: rgba(255, 255, 255, 0.55); }
+.glass-hit:active { transform: scale(0.9); }
+/* soft scroll edge behind the sheet's capsules: a light paper overlay on an eased fade
+   (many stops, so the end of the overlay never reads as a line) */
+.sheet-edge-tint {
+  background: linear-gradient(
+    to bottom,
+    rgba(245, 245, 245, 0.4) 0%,
+    rgba(245, 245, 245, 0.36) 20%,
+    rgba(245, 245, 245, 0.28) 38%,
+    rgba(245, 245, 245, 0.18) 55%,
+    rgba(245, 245, 245, 0.09) 72%,
+    rgba(245, 245, 245, 0.03) 87%,
+    rgba(245, 245, 245, 0) 100%
+  );
+}
+/* Dark theme: smoked glass. The same lens with the light turned down, so the labels on it stay light on dark. */
+[data-theme="dark"] .liquid-glass {
+  background: rgba(38, 38, 38, 0.72);
+  -webkit-backdrop-filter: blur(16px) saturate(180%);
+  backdrop-filter: blur(16px) saturate(180%);
+  box-shadow:
+    inset 0 1px 0.5px rgba(255, 255, 255, 0.28),
+    inset 0 -1px 0.5px rgba(255, 255, 255, 0.1),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.08),
+    0 12px 32px -14px rgba(0, 0, 0, 0.7);
+}
+[data-theme="dark"] .liquid-glass::before { opacity: 0.2; }
+[data-theme="dark"] .glass-hit:hover { background: rgba(255, 255, 255, 0.14); }
+[data-theme="dark"] .sheet-edge-tint { background: linear-gradient(to bottom, rgba(10, 10, 10, 0.5), rgba(10, 10, 10, 0.34) 38%, rgba(10, 10, 10, 0.1) 72%, rgba(10, 10, 10, 0)); }
+@media (prefers-reduced-transparency: reduce) {
+  .sheet-edge-tint, [data-theme="dark"] .sheet-edge-tint { background: linear-gradient(to bottom, var(--color-paper) 60%, transparent); }
+  .liquid-glass, [data-theme="dark"] .liquid-glass { background: var(--color-surface); -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+
+/* ---- Header slot: transparent at the top, a floating dark capsule once scrolled ---- */
+.nav-slot {
+  background-color: rgba(18, 18, 18, 0);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0), 0 14px 32px -16px rgba(10, 10, 10, 0);
+  transition:
+    color 0.45s var(--ease-expo), /* text fades with the background when the tone flips */
+    background-color 0.45s var(--ease-expo),
+    box-shadow 0.45s var(--ease-expo),
+    backdrop-filter 0.45s var(--ease-expo),
+    -webkit-backdrop-filter 0.45s var(--ease-expo);
+}
+/* Compact slot = Liquid Glass in both tones: translucent fill, strong blur with boosted
+   saturation, specular rims (inset) and a diagonal sheen (::before), lifted by a soft shadow. */
+.nav-slot[data-compact="true"] {
+  position: relative;
+  isolation: isolate;
+  background-color: rgba(18, 18, 18, 0.55);
+  -webkit-backdrop-filter: blur(18px) saturate(180%);
+  backdrop-filter: blur(18px) saturate(180%);
+  box-shadow:
+    inset 0 1px 0.5px rgba(255, 255, 255, 0.28),   /* top specular edge */
+    inset 0 -1px 0.5px rgba(255, 255, 255, 0.1),   /* bottom rim */
+    inset 0 0 0 1px rgba(255, 255, 255, 0.08),     /* edge */
+    inset 0 0 18px rgba(255, 255, 255, 0.06),      /* thickness */
+    0 14px 32px -16px rgba(10, 10, 10, 0.45);
+}
+/* over dark surfaces (hero, dark panels, dark covers) the glass flips to light so its edge stays visible */
+.nav-slot[data-compact="true"][data-tone="light"] {
+  background-color: rgba(255, 255, 255, 0.45);
+  -webkit-backdrop-filter: blur(18px) saturate(190%) brightness(1.15);
+  backdrop-filter: blur(18px) saturate(190%) brightness(1.15);
+  /* rims kept soft: over light covers a strong white edge reads as a border */
+  box-shadow:
+    inset 0 1px 0.5px rgba(255, 255, 255, 0.55),
+    inset 0 -1px 0.5px rgba(255, 255, 255, 0.18),
+    inset 1px 0 0 rgba(255, 255, 255, 0.12),
+    inset -1px 0 0 rgba(255, 255, 255, 0.12),
+    inset 0 0 18px rgba(255, 255, 255, 0.15),
+    0 14px 32px -16px rgba(0, 0, 0, 0.45);
+}
+/* diagonal sheen, only on the floating slot */
+.nav-slot::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.45s var(--ease-expo);
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.5) 0%,
+    rgba(255, 255, 255, 0.1) 28%,
+    rgba(255, 255, 255, 0) 52%,
+    rgba(255, 255, 255, 0.06) 80%,
+    rgba(255, 255, 255, 0.24) 100%
+  );
+}
+.nav-slot[data-compact="true"]::before { opacity: 0.35; }
+.nav-slot[data-compact="true"][data-tone="light"]::before { opacity: 1; }
+/* Dark theme: one smoked glass over everything. The page is dark throughout, so the light glass would glare. */
+[data-theme="dark"] .nav-slot[data-compact="true"][data-tone] {
+  background-color: rgba(38, 38, 38, 0.72);
+  -webkit-backdrop-filter: blur(18px) saturate(180%);
+  backdrop-filter: blur(18px) saturate(180%);
+  box-shadow:
+    inset 0 1px 0.5px rgba(255, 255, 255, 0.28),
+    inset 0 -1px 0.5px rgba(255, 255, 255, 0.1),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.08),
+    0 14px 32px -16px rgba(0, 0, 0, 0.7);
+}
+[data-theme="dark"] .nav-slot[data-compact="true"][data-tone]::before { opacity: 0.2; }
+@media (prefers-reduced-transparency: reduce) {
+  .nav-slot[data-compact="true"] { background-color: var(--color-ink); backdrop-filter: none; -webkit-backdrop-filter: none; }
+  .nav-slot[data-compact="true"][data-tone="light"] { background-color: #fff; backdrop-filter: none; -webkit-backdrop-filter: none; }
+  [data-theme="dark"] .nav-slot[data-compact="true"][data-tone] { background-color: var(--color-surface); backdrop-filter: none; -webkit-backdrop-filter: none; }
+  .nav-slot::before { display: none; }
+}
+
+/* Dark panels run edge to edge like the hero; their content stays on the 1280px grid. */
+.panel.contain {
+  max-width: none;
+  padding-inline: max(var(--pad), calc((100% - var(--container)) / 2 + var(--pad)));
+}
+
+/* ============================================================
+   Case study, "bands" layout (components/case-study/bands.tsx)
+   Each section is a panel with its own background. The muted text
+   and hairline tokens are re-pointed per background, so the shared
+   blocks (text-fog-ink, border-line-ink) read correctly on any band.
+   ============================================================ */
+.band {
+  --band-pad: clamp(3.5rem, 2.5rem + 4.5vw, 6rem);
+  padding-block: var(--band-pad);
+}
+.band-compact { --band-pad: clamp(1.5rem, 1.15rem + 1.4vw, 2.25rem); }
+/* sections that are one image each: the pictures run to the edges of the panel, whose corners clip them, and touch each other */
+.panel.contain.image-stack { padding: 0; }
+/* a band that follows another on the same page background: one gap, not two */
+.band-flush { padding-top: 0; }
+/* An image that overflows its card must reach the bottom edge of the band, where it is clipped:
+   the overflow is a share of the card's height, so the padding below is kept under it. */
+.band-tuck { padding-bottom: calc(var(--band-pad) * 0.7); }
+
+/* The site's orange would fight a project's own colours: inside a case study
+   the accent is the project's brand colour on light surfaces and its accent on dark ones. */
+.case-bands { --color-accent: var(--case-brand); --color-accent-ink: var(--case-brand-ink); }
+.case-bands ::selection { background: var(--case-accent); color: var(--case-accent-ink); }
+
+.band-dark {
+  --color-fog-ink: rgba(255, 255, 255, 0.68);
+  --color-line-ink: rgba(255, 255, 255, 0.16);
+  --color-accent: var(--case-accent);
+  --color-accent-ink: var(--case-accent-ink);
+  --device-ring: rgba(255, 255, 255, 0.2);
+}
+.band-tint {
+  --color-fog-ink: rgba(10, 10, 10, 0.68);
+  --color-line-ink: rgba(10, 10, 10, 0.16);
+}
+/* A light project colour stays light in the dark theme, so what sits on it keeps the light values. */
+[data-theme="dark"] .band-tint {
+  color-scheme: light;
+  --color-surface: #ffffff;
+  --color-inset: #f5f5f5;
+  --color-inset-2: #ffffff;
+  --color-fg: #0a0a0a;
+  --color-solid: #0a0a0a;
+  --color-solid-hover: #1c1c1c;
+  --color-on-solid: #ffffff;
+  --color-device: #0a0a0a;
+}
+[data-theme="dark"] .band-tint .on-surface { --color-fog-ink: #6b6b6b; --color-line-ink: rgba(10, 10, 10, 0.10); }
+/* A band must never use its own background as the accent: marks on it take the colour of its text. */
+.band-accent { --color-accent: var(--case-accent-ink); --color-accent-ink: var(--case-accent); }
+.band-brand.band-tint { --color-accent: var(--case-brand-ink); --color-accent-ink: var(--case-brand); }
+/* Dark cards and panels inside a light band (callout, steps, journey) */
+.case-bands [data-surface="dark"] { --color-accent: var(--case-accent); --color-accent-ink: var(--case-accent-ink); }
+/* On a white band a white card would vanish: cards take the page colour, and what sits inside them turns white. */
+.band-surface { --card: var(--color-inset); --card-inset: var(--color-inset-2); }
+/* A grey one step deeper than the page, so white cards stand apart from it (1.23:1; the page gives 1.09:1).
+   The muted text is darkened to keep 4.5:1 on it. */
+.band-mist { background: var(--color-mist); }
+:root:not([data-theme="dark"]) .band-mist { --color-fog-ink: #5c5c5c; }
+/* A chip under a band's heading: a card-coloured pill on light bands, a tint of white on dark ones. */
+.band-chip { background: var(--card, var(--color-surface)); color: var(--color-fg); }
+.band-dark .band-chip { background: rgba(255, 255, 255, 0.12); color: #fff; }
+/* Numbered marks stay neutral in a case study: the project's colours belong to the hero. */
+.case-bands .num { color: var(--color-fog-ink); }
+/* A card inside any band: its own surface, and back to the default text, muted and hairline colours. */
+.on-surface {
+  background: var(--card, var(--color-surface));
+  color: var(--color-fg);
+  --color-fog-ink: #6b6b6b;
+  --color-line-ink: rgba(10, 10, 10, 0.10);
+  --band-ink: var(--color-fg);
+  --device-ring: var(--color-device);
+}
+[data-theme="dark"] .on-surface { --color-fog-ink: #a8a8a8; --color-line-ink: rgba(255, 255, 255, 0.14); }
+.case-bands .on-surface { --color-accent: var(--case-brand); --color-accent-ink: var(--case-brand-ink); }
+/* In the dark theme every surface is dark, so marks take the project's accent, lightened where it would not read
+   (readableOnDark in lib/color.ts). A light project band keeps the light rules. */
+[data-theme="dark"] .case-bands,
+[data-theme="dark"] .band-dark:not(.band-accent),
+[data-theme="dark"] .case-bands [data-surface="dark"],
+[data-theme="dark"] .case-bands .on-surface { --color-accent: var(--case-accent-lift); --color-accent-ink: var(--color-ink); }
+[data-theme="dark"] .case-bands .band-tint .on-surface { --color-accent: var(--case-brand); --color-accent-ink: var(--case-brand-ink); }
+
+/* ============================================================
+   Full-screen image viewer (components/case-study/zoomable.tsx).
+   A native modal <dialog>: it covers the viewport, the image is
+   centred and shown whole, a click anywhere closes it.
+   ============================================================ */
+dialog.zoom-viewer {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 1.25rem;
+  border: 0;
+  background: transparent;
+  cursor: zoom-out;
+  overscroll-behavior: contain;
+}
+/* `display` only while open: set unconditionally it would override the browser's rule that hides a closed dialog */
+dialog.zoom-viewer[open] { display: grid; place-items: center; }
+dialog.zoom-viewer::backdrop {
+  background: rgba(10, 10, 10, 0.86);
+  backdrop-filter: blur(8px);
+  animation: zoom-viewer-fade 0.25s ease-out;
+}
+.zoom-viewer-image {
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: calc(100dvh - 2.5rem);
+  animation: zoom-viewer-in 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.zoom-viewer-close {
+  position: fixed;
+  top: calc(1rem + var(--safe-top, 0px));
+  right: 1rem;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 999px;
+  background: #fff;
+  color: var(--color-ink);
+  cursor: pointer;
+}
+.zoom-viewer-close:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+@keyframes zoom-viewer-fade { from { opacity: 0; } }
+
+/* ============================================================
+   Pan & zoom viewer (components/case-study/pan-zoom.tsx): a wide
+   image to drag around and zoom, full screen, over a dark stage.
+   ============================================================ */
+dialog.pz-viewer {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: #0b0b0b;
+  color: #fff;
+  overscroll-behavior: contain;
+}
+dialog.pz-viewer[open] { display: block; animation: zoom-viewer-fade 0.25s ease-out; }
+dialog.pz-viewer::backdrop { background: #0b0b0b; }
+.pz-frame { position: absolute; inset: 0; }
+.pz-stage { position: absolute; inset: 0; overflow: hidden; touch-action: none; cursor: grab; outline: none; }
+.pz-stage[data-dragging] { cursor: grabbing; }
+.pz-box { position: absolute; top: 0; left: 0; transform-origin: 0 0; }
+.pz-img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; transition: opacity 0.3s ease-out; }
+.pz-close {
+  box-shadow: 0 0 0 1px rgba(10, 10, 10, 0.08), 0 6px 18px -6px rgba(0, 0, 0, 0.45);
+  position: absolute;
+  top: calc(0.75rem + env(safe-area-inset-top, 0px));
+  right: 0.75rem;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 999px;
+  background: #fff;
+  color: var(--color-ink);
+  cursor: pointer;
+}
+.pz-bar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(1rem + env(safe-area-inset-bottom, 0px));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.625rem;
+  pointer-events: none;
+}
+.pz-controls {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.25rem;
+  border-radius: 999px;
+  background: rgba(24, 24, 24, 0.86);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.08);
+  pointer-events: auto;
+}
+.pz-btn { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border-radius: 999px; color: #fff; cursor: pointer; }
+.pz-btn:hover { background: rgba(255, 255, 255, 0.1); }
+.pz-pct { min-width: 3.5rem; text-align: center; font-size: 0.875rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+.pz-fit { height: 2.75rem; padding: 0 1rem; border-radius: 999px; background: #fff; color: var(--color-ink); font-size: 0.875rem; font-weight: 600; cursor: pointer; }
+.pz-close:focus-visible,
+.pz-btn:focus-visible,
+.pz-fit:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.pz-hint { max-width: 20rem; text-shadow: 0 1px 8px rgba(0, 0, 0, 0.6); padding: 0 1rem; text-align: center; font-size: 0.8125rem; line-height: 1.35; color: rgba(255, 255, 255, 0.72); transition: opacity 0.4s ease-out; }
+.pz-hint[data-hidden] { opacity: 0; }
+.pz-loading {
+  position: absolute;
+  top: calc(1.6rem + env(safe-area-inset-top, 0px));
+  left: 1rem;
+  width: 1.25rem;
+  height: 1.25rem;
+  border-radius: 999px;
+  border: 2px solid rgba(255, 255, 255, 0.25);
+  border-top-color: #fff;
+  animation: pz-spin 0.8s linear infinite;
+}
+@keyframes pz-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) {
+  dialog.pz-viewer[open] { animation: none; }
+  .pz-loading { animation-duration: 2.4s; }
+}
+
+@keyframes zoom-viewer-in { from { opacity: 0; transform: scale(0.94); } }
+
+/* ============================================================
+   Photographs on the home page (components/photos). Each row holds
+   the same set of photos a few times over and slides by exactly one
+   set, so the loop has no seam. Only `transform` is animated.
+   ============================================================ */
+.photo-rows {
+  --photo-h: clamp(9.5rem, 17vw, 16.25rem); /* thumbSizes() in photo-rows.tsx follows it */
+  --photo-gap: 12px;
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr); /* the rows are as wide as the screen, not as their photos */
+  gap: var(--photo-gap);
+}
+@media (min-width: 640px) { .photo-rows { --photo-gap: 16px; } }
+.photo-row { overflow: hidden; }
+/* Both ends fade into the page. Laid over the rows, not a mask: a mask would be redrawn as they move. */
+.photo-rows::before,
+.photo-rows::after {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  z-index: 1;
+  width: clamp(2.5rem, 12vw, 16rem);
+  pointer-events: none;
+  --page: var(--color-paper);
+  background: linear-gradient(
+    var(--to),
+    var(--page),
+    color-mix(in srgb, var(--page) 74%, transparent) 22%,
+    color-mix(in srgb, var(--page) 38%, transparent) 48%,
+    color-mix(in srgb, var(--page) 11%, transparent) 76%,
+    color-mix(in srgb, var(--page) 0%, transparent)
+  );
+}
+/* wider and denser where there is room for it */
+@media (min-width: 768px) {
+  .photo-rows::before,
+  .photo-rows::after {
+    width: clamp(11rem, 24vw, 40rem);
+    background: linear-gradient(
+      var(--to),
+      var(--page) 6%,
+      color-mix(in srgb, var(--page) 90%, transparent) 20%,
+      color-mix(in srgb, var(--page) 66%, transparent) 40%,
+      color-mix(in srgb, var(--page) 34%, transparent) 62%,
+      color-mix(in srgb, var(--page) 11%, transparent) 82%,
+      color-mix(in srgb, var(--page) 0%, transparent)
+    );
+  }
+}
+.photo-rows::before { left: 0; --to: to right; }
+.photo-rows::after { right: 0; --to: to left; }
+.photo-track {
+  display: flex;
+  width: max-content;
+  animation: photo-drift var(--seconds) linear infinite paused;
+}
+.photo-row[data-to-right] .photo-track { animation-direction: reverse; }
+/* Started, slowed down and stopped by components/photos/drift.ts. Its own layer for as long as it is
+   on screen: without it the photos would be drawn afresh each time a row stops. */
+.photo-rows[data-visible] .photo-track { will-change: transform; }
+@keyframes photo-drift { to { transform: translateX(calc(-100% / var(--copies))); } }
+.photo-set { display: flex; gap: var(--photo-gap); margin: 0; padding: 0 var(--photo-gap) 0 0; list-style: none; }
+.photo-set > li { flex: none; height: var(--photo-h); }
+.photo-thumb { display: block; width: 100%; height: 100%; padding: 0; overflow: hidden; border-radius: 10px; background: var(--color-paper-3); }
+.photo-thumb:focus-visible { outline-offset: -4px; border-radius: 10px; }
+.photo-thumb img { display: block; width: 100%; height: 100%; }
+.photo-thumb { transition: transform 0.35s var(--ease-expo); }
+.photo-thumb:active { transform: scale(0.98); transition-duration: 0.12s; }
+.photo-pause-icon { animation: photo-icon-in 0.25s var(--ease-expo); }
+@keyframes photo-icon-in { from { opacity: 0; transform: scale(0.6); } }
+@media (hover: hover) {
+  .photo-thumb img { transition: opacity 0.5s ease-out; }
+  .photo-row:hover .photo-thumb:not(:hover) img { opacity: 0.6; }
+}
+/* Nothing drifts: each row is one set that scrolls by hand. */
+@media (prefers-reduced-motion: reduce) {
+  .photo-row { overflow-x: auto; }
+  .photo-track { animation: none; }
+  .photo-set[aria-hidden], .photo-pause { display: none; }
+  .photo-thumb:active { transform: none; }
+  .photo-viewer-bar { --from: 0px !important; }
+}
+
+/* The full-screen photo: the page stays visible behind it, blurred under 50% black. */
+dialog.photo-viewer {
+  --bar: 5.25rem;
+  --foot: var(--bar); /* the bar with the place, the year and the camera details */
+  --edge: 12px; /* between the photo and the sides of the screen */
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: var(--safe-top) 0 env(safe-area-inset-bottom, 0px);
+  border: 0;
+  background: transparent;
+  color: #fff;
+  overflow: hidden;
+  overscroll-behavior: contain;
+  touch-action: none;
+}
+@media (min-width: 640px) { dialog.photo-viewer { --edge: max(1rem, var(--pad)); } }
+dialog.photo-viewer:focus { outline: none; }
+dialog.photo-viewer[open] { display: grid; grid-template-rows: var(--bar) minmax(0, 1fr) var(--foot); }
+dialog.photo-viewer::backdrop {
+  background: rgb(0 0 0 / 0.5);
+  -webkit-backdrop-filter: blur(24px);
+  backdrop-filter: blur(24px);
+  animation: photo-ground-in 0.4s ease-out;
+}
+/* The blur itself grows and shrinks. Fading a finished blur in and out instead would show the sharp
+   page through it: every photo and heading twice. */
+@keyframes photo-ground-in { from { background-color: rgb(0 0 0 / 0); -webkit-backdrop-filter: blur(0); backdrop-filter: blur(0); } }
+dialog.photo-viewer[data-closing]::backdrop {
+  animation: none; /* closed while still opening: the transition takes over from where it is */
+  background-color: rgb(0 0 0 / 0);
+  -webkit-backdrop-filter: blur(0);
+  backdrop-filter: blur(0);
+  transition: background-color 0.3s ease-out, -webkit-backdrop-filter 0.3s ease-out, backdrop-filter 0.3s ease-out;
+}
+.photo-viewer-bar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding-inline: var(--edge); animation: photo-bar-in 0.4s var(--ease-expo) 0.1s backwards; }
+@keyframes photo-bar-in { from { opacity: 0; transform: translateY(var(--from)); } }
+.photo-viewer-bar:first-child { --from: -12px; }
+.photo-viewer-bar:last-child { --from: 12px; }
+/* the text sits on its own dark ground: white straight on the blurred page would fall under 4.5:1 */
+.photo-viewer-tag { min-width: 0; padding: 0.625rem 1rem; border-radius: 999px; background: rgb(20 20 20 / 0.72); font-size: 0.9375rem; line-height: 1.5rem; }
+.photo-viewer-tag[data-empty] { visibility: hidden; } /* nothing written about this photo; the buttons keep their place */
+.photo-viewer-btn { display: grid; flex: none; place-items: center; width: 2.75rem; height: 2.75rem; border-radius: 999px; background: rgb(20 20 20 / 0.72); color: #fff; transition: background-color 0.2s, transform 0.2s var(--ease-expo); }
+.photo-viewer-btn:hover { background: rgb(20 20 20); }
+.photo-viewer-btn:active { transform: scale(0.92); }
+.photo-viewer-btn:focus-visible { outline: 2px solid #fff; outline-offset: 2px; border-radius: 999px; }
+.photo-viewer-stage { display: grid; place-items: center; min-height: 0; padding-inline: var(--edge); }
+.photo-viewer-frame {
+  grid-area: 1 / 1; /* the photo that leaves lies under the one that comes */
+  width: min(100%, calc((100dvh - var(--bar) - var(--foot) - var(--safe-top) - env(safe-area-inset-bottom, 0px)) * var(--ratio)));
+  overflow: hidden;
+  border-radius: 8px;
+  background-size: cover;
+}
+.photo-viewer-frame img { display: block; width: 100%; height: 100%; }
+.photo-viewer-caption { display: inline-block; animation: zoom-viewer-fade 0.28s ease-out; }
+.photo-viewer-place, .photo-viewer-gear { display: block; }
+.photo-viewer-gear { font-size: 0.8125rem; line-height: 1.125rem; color: rgb(255 255 255 / 0.76); }
+.photo-viewer-tag:has(.photo-viewer-gear) { border-radius: 1.25rem; }
+.photo-viewer-turns { display: flex; gap: 0.5rem; }
+/* a phone: the list in the middle, an arrow on either side, and a taller bar to hold it */
+@media (max-width: 639px) {
+  dialog.photo-viewer:has(.photo-viewer-gear) { --foot: 9.75rem; }
+  .photo-viewer-bar:last-child { gap: 0.75rem; }
+  .photo-viewer-bar:last-child .photo-viewer-tag { order: 1; max-width: 13rem; margin-inline: auto; text-align: center; text-wrap: balance; }
+  .photo-viewer-turns { display: contents; }
+  .photo-viewer-turns > :last-child { order: 2; }
+}
+/* Wider, the photo keeps the middle and its full height: the bar stays as low as the one above, the details take one line in it. */
+@media (min-width: 640px) {
+  .photo-viewer-gear { display: inline; }
+  .photo-viewer-gear + .photo-viewer-gear::before { content: " · "; }
+}
+@media (max-height: 479px) { /* a phone on its side: all in one line */
+  dialog.photo-viewer:has(.photo-viewer-gear) { --foot: var(--bar); }
+  .photo-viewer-caption { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 0.75rem; }
+  .photo-viewer-gear + .photo-viewer-gear::before { content: none; }
+}
+.photo-viewer-ahead { display: none; }
+dialog.photo-viewer[data-closing] .photo-viewer-bar { animation: none; opacity: 0; transition: opacity 0.18s ease-out; }
+/* While the viewer is open nothing under its blur may move or blur by itself: every change behind it
+   makes the browser blur the whole screen again, and Safari stacks the nav bar's own blur badly. */
+:root:has(dialog.photo-viewer[open]) .nav-slot[data-compact][data-tone] { -webkit-backdrop-filter: none; backdrop-filter: none; transition: none; }
+:root:has(dialog.photo-viewer[open]) .pulse::after { animation-play-state: paused; }
+@media (prefers-reduced-transparency: reduce) {
+  dialog.photo-viewer::backdrop { background: rgb(0 0 0 / 0.9); -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+
+/* Hero scroll-out (hero.tsx): the black background narrows while the hero scrolls away, ending on
+   the container's outer edge, one --pad outside the text. It is two halves that slide inwards with a
+   transform: the compositor moves them on every frame without repainting (an animated clip-path
+   repainted the whole panel per frame).
+   Each half moves inside its own still box (.hero-bg-clip) that covers its side of the panel plus 1px
+   past the centre, so the two meet with a 2px overlap and a half's square inner edge never travels
+   to the other side. Without the box it did once the move passed a quarter of the panel width (wide
+   screens, about 2560px and up): the square end showed under the opposite rounded corner as a strip.
+   Each half paints its two rounded outer corners into its own background (a radial gradient per corner
+   plus two fills that overlap them by 1px, so no seam shows at fractional sizes).
+   Where the viewport is no wider than the container they don't move, and the background keeps its full width. */
+.hero-bg-clip {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: calc(50% + 1px);
+  overflow: hidden;
+}
+.hero-bg-clip--left { left: 0; }
+.hero-bg-clip--right { right: 0; }
+.hero-bg-half {
+  --r: var(--radius-panel);
+  --ink: var(--color-panel);
+  --fill: linear-gradient(var(--ink), var(--ink));
+  position: absolute;
+  inset: 0;
+  background-repeat: no-repeat;
+  will-change: transform;
+}
+.hero-bg-half--left {
+  background-image:
+    radial-gradient(circle at 100% 100%, var(--ink) calc(var(--r) - 0.5px), transparent calc(var(--r) + 0.5px)),
+    radial-gradient(circle at 100% 0, var(--ink) calc(var(--r) - 0.5px), transparent calc(var(--r) + 0.5px)),
+    var(--fill), var(--fill);
+  background-size: var(--r) var(--r), var(--r) var(--r), var(--r) calc(100% - 2 * var(--r) + 2px), calc(100% - var(--r) + 1px) 100%;
+  background-position: left top, left bottom, left 0 top calc(var(--r) - 1px), right top;
+}
+.hero-bg-half--right {
+  background-image:
+    radial-gradient(circle at 0 100%, var(--ink) calc(var(--r) - 0.5px), transparent calc(var(--r) + 0.5px)),
+    radial-gradient(circle at 0 0, var(--ink) calc(var(--r) - 0.5px), transparent calc(var(--r) + 0.5px)),
+    var(--fill), var(--fill);
+  background-size: var(--r) var(--r), var(--r) var(--r), var(--r) calc(100% - 2 * var(--r) + 2px), calc(100% - var(--r) + 1px) 100%;
+  background-position: right top, right bottom, right 0 top calc(var(--r) - 1px), left top;
+}
+
+/* Image protection (with components/providers/image-guard.tsx): no dragging, no selecting,
+   no iOS long-press "Save image" menu on the site's media. */
+img,
+picture,
+video,
+canvas,
+[data-protect-media] {
+  -webkit-user-drag: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}

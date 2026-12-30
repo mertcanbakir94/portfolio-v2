@@ -1,0 +1,41 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "dev",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "run",
+        "dev"
+      ],
+      "port": 3000
+    },
+    {
+      "name": "panel",
+      "runtimeExecutable": "sh",
+      "runtimeArgs": [
+        "-c",
+        "NEXT_DIST_DIR=.next-panel exec npx next dev -p 3100"
+      ],
+      "port": 3100
+    },
+    {
+      "name": "panel-supabase",
+      "runtimeExecutable": "sh",
+      "runtimeArgs": [
+        "-c",
+        "set -a; . ./.env.supabase.local; set +a; NEXT_DIST_DIR=.next-supabase exec npx next dev -p 3300"
+      ],
+      "port": 3300
+    },
+    {
+      "name": "verify-build",
+      "runtimeExecutable": "sh",
+      "runtimeArgs": [
+        "-c",
+        "set -a; . ./.env.supabase.local; set +a; NEXT_DIST_DIR=.next-verify exec npx next start -p 3500"
+      ],
+      "port": 3500
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+/node_modules
+# Local working folder
+/My Portfolio v2 2026
+/.next
+/out
+/build
+.DS_Store
+*.pem
+npm-debug.log*
+.env*
+/.vercel
+next-env.d.ts
+/.data
+/coverage
+/test-results
+/playwright-report
+/.next-*
+.claude/settings.local.json
+tsconfig.tsbuildinfo
+.vercel
+/test-results-live
+/playwright-report-live

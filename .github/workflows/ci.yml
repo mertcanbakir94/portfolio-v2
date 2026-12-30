@@ -1,0 +1,72 @@
+name: CI
+
+# Checks every push and pull request. Nothing here talks to the live site or to Supabase:
+# the browser tests run against a local production build with its own file store (.data/e2e).
+# Pushes to main and every pull request (a branch with an open PR runs once, as the PR).
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  NODE_VERSION: "24"
+  # No SUPABASE_* or CMS_SERVER_TOKEN is set here, and none must be: without them the CMS uses local files,
+  # so the tests (which write content) can never reach the live panel database.
+
+jobs:
+  checks:
+    name: Typecheck and unit tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: npm run typecheck
+      - run: npm test
+
+  e2e:
+    name: Browser tests (${{ matrix.browser }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, firefox]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      # Chromium runs on the Chrome that ships with the runner; Firefox is downloaded by Playwright.
+      - name: Install Firefox
+        if: matrix.browser == 'firefox'
+        run: npx playwright install --with-deps firefox
+      - name: Throwaway panel account for the test server
+        run: |
+          {
+            echo "PANEL_E2E_EMAIL=ci@example.com"
+            echo "PANEL_E2E_PASSWORD=$(openssl rand -hex 24)"
+          } >> "$GITHUB_ENV"
+      - name: Run browser tests
+        run: npx playwright test --project=${{ matrix.browser }} --trace off
+      - name: Keep failure screenshots
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-${{ matrix.browser }}-results
+          path: test-results/
+          retention-days: 7

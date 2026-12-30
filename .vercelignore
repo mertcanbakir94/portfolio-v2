@@ -1,0 +1,15 @@
+# Files the Vercel CLI must not upload (it builds from the source).
+node_modules
+.next
+.next-*
+.data
+.env*
+coverage
+test-results
+playwright-report
+.claude
+docs
+My Portfolio v2 2026
+tests
+*.tsbuildinfo
+*.fig

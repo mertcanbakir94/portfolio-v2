@@ -1,0 +1,295 @@
+<!doctype html><html><head><meta charset="utf-8">
+<!-- Mert Can Bakır — Portfolio UI kit, bento motion grid. Time-driven: draw(t) renders the whole page for second t.
+     Tokens mirror app/globals.css. Content comes from lib/site.ts, lib/work.ts, lib/career.ts and the EN dictionary. -->
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--acc:#ff5a1f;--ink:#0a0a0a;--ink2:#141414;--ink3:#1c1c1c;--paper:#f5f5f5;--paper2:#ededed;--paper3:#e2e2e2;--fog:#8f8f8f;--fogink:#6b6b6b;
+--noise:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+html,body{width:1024px;height:768px;overflow:hidden;background:var(--paper)}
+body{font-family:Inter,system-ui,sans-serif;font-weight:400;color:var(--ink);-webkit-font-smoothing:antialiased;font-feature-settings:"tnum";letter-spacing:-.01em;font-synthesis:none}
+.t{position:absolute;border-radius:22px;background:var(--paper2);overflow:hidden}
+.t.w{background:#fff;box-shadow:0 1px 2px rgba(10,10,10,.05),0 8px 24px rgba(10,10,10,.05)}
+.t.d{background:var(--ink);color:#fff}
+.in{position:absolute;inset:0}
+.abs{position:absolute}
+.c{background:#fff;border-radius:14px;box-shadow:0 1px 2px rgba(10,10,10,.06),0 4px 14px rgba(10,10,10,.05)}
+.row{display:flex;align-items:center}.sp{flex:1}
+.lbl{font-size:8px;color:var(--fogink);font-weight:500}
+.mono{font-family:ui-monospace,"SF Mono",Menlo,monospace;font-size:6.5px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:var(--fogink)}
+.dsp{font-weight:600;letter-spacing:-.06em;line-height:.9}
+.pill{display:inline-flex;align-items:center;justify-content:center;border-radius:999px;font-weight:500;white-space:nowrap;flex:none}
+.grain::after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;opacity:.14;mix-blend-mode:overlay;background-image:var(--noise)}
+.rl{display:inline-flex;vertical-align:top;overflow:hidden;height:1.2em;line-height:1.2em}
+.rc{display:inline-block;height:1.2em;overflow:hidden;position:relative}
+.rc b{display:block;height:1.2em;line-height:1.2em;font-weight:inherit}
+svg{display:block}
+</style></head><body><div id="root"></div>
+<script>
+const A='#ff5a1f';
+const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));
+const mix=(a,b,p)=>a+(b-a)*p;
+const expo=p=>p<=0?0:p>=1?1:(1-Math.pow(2,-10*p))/(1-Math.pow(2,-10));
+const sprRaw=p=>1-Math.exp(-6.5*p)*(Math.cos(9.86*p)+(6.5/9.86)*Math.sin(9.86*p));const spring=p=>p<=0?0:p>=1?1:sprRaw(p)/sprRaw(1);
+const soft=p=>{const f=q=>1-Math.exp(-7*q)*(1+7*q);return p<=0?0:p>=1?1:f(p)/f(1)};
+const io=p=>{p=clamp(p);return p<.5?16*p**5:1-Math.pow(-2*p+2,5)/2};
+// the site's own cubic-bezier easings (globals.css / lib/motion.ts)
+const cb=(x1,y1,x2,y2)=>p=>{if(p<=0)return 0;if(p>=1)return 1;let u=p;for(let i=0;i<12;i++){const v=1-u;const x=3*v*v*u*x1+3*v*u*u*x2+u*u*u-p;const dx=3*v*v*x1+6*v*u*(x2-x1)+3*u*u*(1-x2);if(Math.abs(dx)<1e-7)break;u=clamp(u-x/dx)}const v=1-u;return 3*v*v*u*y1+3*v*u*u*y2+u*u*u};
+const eExpo=cb(.16,1,.3,1),eLoad=cb(.37,0,.63,1),eQuint=cb(.76,0,.24,1);
+const md=(k,n)=>((k%n)+n)%n;
+function st(t,P,o){const x=t-o;if(x<0)return {k:0,l:0,pre:1};const k=Math.floor(x/P);return {k,l:x-k*P}}
+// cycle through n states: a = previous, b = current, l = seconds since the change (settled on state 0 before o)
+function cyc(t,P,o,n){const x=t-o;if(x<0)return {a:n-1,b:0,l:99,k:0};const k=Math.floor(x/P)+1;return {a:md(k-1,n),b:md(k,n),l:x-(k-1)*P,k}}
+function hexmix(a,b,p){const pa=[1,3,5].map(i=>parseInt(a.substr(i,2),16)),pb=[1,3,5].map(i=>parseInt(b.substr(i,2),16));return `rgb(${pa.map((v,i)=>Math.round(mix(v,pb[i],p))).join(',')})`}
+// rolling digits: from string -> to string, l = seconds since change
+function roll(f,to,l,dur=.7,stg=.045){const n=Math.max(f.length,to.length);f=f.padStart(n,' ');to=to.padStart(n,' ');let s='';
+for(let i=0;i<n;i++){const a=f[i],b=to[i];const p=spring(clamp((l-i*stg)/dur));const da=/\d/.test(a),db=/\d/.test(b);
+ if(da&&db){const y=mix(+a,+b,p);s+=`<span class="rc"><span style="display:block;transform:translateY(${-y*1.2}em)">${[0,1,2,3,4,5,6,7,8,9].map(d=>`<b style="height:1.2em">${d}</b>`).join('')}</span></span>`}
+ else if(a===b){s+=a===' '?'':`<span class="rc">${a}</span>`}
+ else{const pe=expo(clamp((l-i*stg)/(dur*.6)));if(a===' '&&!db){s+=`<span class="rc" style="opacity:${pe}">${b}</span>`;continue}
+  const w=a===' '?pe:b===' '?1-pe:1;s+=`<span class="rc" style="max-width:${w*0.7}em"><span style="display:block;transform:translateY(${-pe*1.2}em)"><b style="height:1.2em;opacity:${1-pe}">${a===' '?'&nbsp;':a}</b><b style="height:1.2em;opacity:${pe}">${b===' '?'&nbsp;':b}</b></span></span>`}}
+return `<span class="rl">${s}</span>`}
+
+// icons: Lucide shapes, heavier stroke, square caps, mitred joins (components/ui/icons.tsx)
+const sv=(d,c,s,w=2.25)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="square" stroke-linejoin="miter" style="flex:none">${d}</svg>`;
+const ic={
+aur:(c,s=9)=>sv('<path d="M7 7h10v10M7 17L17 7"/>',c,s),
+ar:(c,s=9)=>sv('<path d="M5 12h14M12 5l7 7-7 7"/>',c,s),
+up:(c,s=9)=>sv('<path d="M12 19V5M5 12l7-7 7 7"/>',c,s),
+x:(c,s=9)=>sv('<path d="M18 6L6 18M6 6l12 12"/>',c,s),
+chk:(c,s=9)=>sv('<path d="M20 6L9 17l-5-5"/>',c,s,2.6),
+mail:(c,s=10)=>sv('<rect x="2" y="4" width="20" height="16" rx="2"/><path d="M22 7l-9 5.7a2 2 0 01-2 0L2 7"/>',c,s,2),
+ball:(c,s=10)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2" stroke-linecap="round" style="flex:none"><circle cx="12" cy="12" r="9.5"/><path d="M3.5 9.5c5.5.8 11.5-.3 15.3-4.6M6.6 19.8c1.6-5.2 7-9.2 14.8-8.3M8.6 3.2c3.6 4.6 6 10.4 6.9 17.7"/></svg>`,
+};
+// availability pulse (.pulse in globals.css): the ring starts hidden behind the dot, so the loop has no visible seam
+const pulse=(t,c,s,rings=1)=>`<span style="position:relative;display:inline-block;width:${s}px;height:${s}px;border-radius:50%;background:${c};flex:none">${Array.from({length:rings},(_,r)=>{const p=md(t+r*.9,1.8)/1.8;const e=1-(1-p)*(1-p);return `<i class="abs" style="inset:0;border-radius:50%;background:${c};transform:scale(${1+1.6*e});opacity:${.55*(1-e)}"></i>`}).join('')}</span>`;
+
+// projects (lib/work.ts): title, company, summary, cover field, cover ink, motif
+const PR=[
+['Online Healthcare Platform','Elratech Software','Patients find, book and meet doctors, psychologists and dietitians online.','#1e3d36','#e8efe9','booking'],
+['Dopinger','Jengal Software',"One of Jengal Software's two core in-house products, on web and mobile.",'#ff5a1f','#0a0a0a','growth'],
+['Holacon','Internative Software','An event platform designed from scratch for organisers and attendees.','#141414','#f5f5f5','ticket'],
+['Şipşak Kurye','Internative Software','On-demand courier delivery: ordering, live tracking and a courier task flow.','#bdbab0','#0a0a0a','route'],
+['Worktivity','Internative Software','Dense workforce data turned into dashboards managers can read quickly.','#23324a','#eef1f6','timeline']];
+// cover motifs (components/work/project-cover.tsx), viewBox 400x300
+function motif(m,field){
+ if(m==='booking'){let s='';for(let i=0;i<20;i++){const x=40+(i%5)*66,y=30+Math.floor(i/5)*62,pk=i===12;s+=`<rect x="${x}" y="${y}" width="52" height="44" rx="10" fill="${pk?'currentColor':'none'}" opacity="${pk?1:i%3===0?.25:.55}"/>`}return s+`<path d="M187 155l9 9 18-20" stroke="${field}" stroke-width="4"/>`}
+ if(m==='growth')return '<path d="M30 260h70v-50h70v-60h70v-40h70V40" stroke-width="6"/><circle cx="310" cy="40" r="14" fill="currentColor"/><path d="M30 280h340" opacity=".35"/>';
+ if(m==='ticket')return '<path d="M40 60h320v60a30 30 0 0 0 0 60v60H40v-60a30 30 0 0 0 0-60z" stroke-width="3"/><path d="M250 66v168" stroke-dasharray="6 10" opacity=".6"/>'+[0,1,2,3,4,5,6,7].map(i=>`<rect x="${70+i*18}" y="190" width="${i%3===0?10:5}" height="28" fill="currentColor" stroke="none"/>`).join('')+'<path d="M70 100h120M70 130h80" stroke-width="6" opacity=".8"/>';
+ if(m==='route')return '<path d="M50 250C120 240 90 150 170 140s110 40 150-30 10-60 40-70" stroke-width="4" stroke-dasharray="2 12"/><circle cx="50" cy="250" r="12" fill="currentColor"/><path d="M360 40c0-14-11-24-24-24s-24 10-24 24c0 20 24 44 24 44s24-24 24-44z" fill="currentColor" stroke="none"/><circle cx="170" cy="140" r="7" fill="currentColor"/>';
+ return [[40,200],[110,160],[70,240],[180,120],[140,200]].map(([x,w],i)=>`<rect x="${x}" y="${40+i*46}" width="${w}" height="26" rx="13" fill="currentColor" stroke="none" opacity="${i===3?1:.35}"/>`).join('')}
+const motifSvg=(p,w,h,style)=>`<svg class="abs" width="${w}" height="${h}" viewBox="0 0 400 300" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="${style};opacity:.9">${motif(p[5],p[3])}</svg>`;
+
+// ---------------- WIDGETS (each returns html for time t; pure functions of t)
+const W={};
+
+// Hero: status line, name rising letter by letter, role, primary pill + contact circles (components/sections/hero.tsx)
+W.hero=(t)=>{const P=9,o=.55;const l=st(t,P,o).l;
+const out=d=>soft(clamp((l-7.6-d)/.6));
+const ln=(d,html,extra='')=>{const x=out(d);return `<div style="opacity:${1-x};transform:translateY(${-10*x*x}px);${extra}">${html}</div>`};
+const rise=(d,dy)=>{const p=eExpo(clamp((l-d)/.9));return `opacity:${p};transform:translateY(${(1-p)*dy}em)`};
+const letters=(tx,s0)=>[...tx].map((ch,i)=>ch===' '?' ':`<span style="display:inline-block;${rise(s0+i*.032,.45)}">${ch}</span>`).join('');
+const H=cyc(t,1.7,2.6,3),hq=soft(clamp(H.l/.3));
+const circ=(i,html)=>{const on=i===H.b?hq:i===H.a?1-hq:0;return `<div style="width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,${.12*on});box-shadow:inset 0 0 0 1px rgba(255,255,255,${.35+.65*on})">${html}</div>`};
+const gl=`<div class="abs" style="inset:0 14px;display:flex;gap:6px">${'<i style="flex:1;border-left:1px solid rgba(255,255,255,.07);border-right:1px solid rgba(255,255,255,.07)"></i>'.repeat(6)}</div>`;
+return `<div class="in grain" style="padding:14px;display:flex;flex-direction:column">${gl}
+${ln(0,`<div class="row" style="gap:6px;font-size:7px;white-space:nowrap;color:rgba(255,255,255,.8);${rise(0,1.6)}">${pulse(t,A,5)}<span>Product UI/UX Designer at Elratech Software</span></div>`,'position:relative')}
+<div class="sp"></div>
+<div class="dsp" style="position:relative;font-size:41px;line-height:.84">${ln(.08,letters('Mert Can',.12),'white-space:nowrap')}${ln(.16,letters('Bakır',.376)+`<span style="display:inline-block;color:${A};${rise(.616,.8)}">.</span>`,'white-space:nowrap')}</div>
+${ln(.24,`<div style="font-size:14px;font-weight:600;letter-spacing:-.05em;color:rgba(255,255,255,.9);margin-top:8px;${rise(.536,1)}">Senior UX/UI Designer</div>`,'position:relative')}
+${ln(.32,`<div class="row" style="gap:5px;margin-top:16px;${rise(.656,1.6)}"><div class="pill" style="height:24px;padding:0 10px;gap:5px;font-size:8px;background:#fff;color:var(--ink)">See my work${ic.aur('#0a0a0a',8)}</div><span class="sp"></span>${circ(0,ic.mail('#fff',10))}${circ(1,'<span style="font-size:9.5px;font-weight:700;letter-spacing:-.04em;line-height:1">in</span>')}${circ(2,ic.ball('#fff',10))}</div>`,'position:relative')}
+</div>`};
+
+// Work filter chips with the sliding ink pill (components/sections/work.tsx)
+W.filter=(t)=>{const C=[['All',5,0,0,46],['Healthcare',1,52,0,86],['B2B SaaS',3,0,34,78],['Logistics',1,84,34,76]];const {a,b,l}=cyc(t,2.4,1.5,4);const p=spring(clamp(l/.7)),q=soft(clamp(l/.35));
+const px=mix(C[a][2],C[b][2],p),py=mix(C[a][3],C[b][3],p),pw=mix(C[a][4],C[b][4],p);const press=1-.05*Math.sin(clamp(l/.35)*Math.PI);
+return `<div class="in" style="padding:15px 12px"><div style="position:relative;height:62px">
+${C.map(c=>`<div class="abs" style="left:${c[2]}px;top:${c[3]}px;width:${c[4]}px;height:28px;border-radius:14px;background:#fff"></div>`).join('')}
+<div class="abs" style="left:0;top:0;width:90px;height:28px;background:var(--ink);clip-path:inset(0 ${90-pw}px 0 0 round 14px);transform:translate(${px}px,${py}px)"></div>
+${C.map((c,i)=>{const on=i===b?q:i===a?1-q:0;return `<div class="abs row" style="left:${c[2]}px;top:${c[3]}px;width:${c[4]}px;height:28px;justify-content:center;gap:5px;font-size:9px;font-weight:500;color:${hexmix('#0a0a0a','#ffffff',on)};transform:scale(${i===b?press:1})"><span>${c[0]}</span><span style="font-size:7.5px;color:${hexmix('#6b6b6b','#9d9d9d',on)}">${c[1]}</span></div>`}).join('')}
+</div></div>`};
+
+// Contact form: focus ring, typing, submit, then the status message (components/sections/contact.tsx)
+W.form=(t)=>{const P=7.6,o=1.7;const l=st(t,P,o).l;const msg="Hi Mert, we'd like to talk about a senior role on our team.";
+const foc=soft(clamp((l-.15)/.35))*(1-soft(clamp((l-3.0)/.3)));
+const n=l>6.3?0:Math.floor(clamp((l-.55)/2.3)*msg.length+1e-4);
+const sent=soft(clamp((l-3.7)/.35))*(1-soft(clamp((l-6.3)/.4)));const formOp=1-soft(clamp((l-3.5)/.3))+soft(clamp((l-6.7)/.5));
+const press=Math.sin(clamp((l-3.15)/.4)*Math.PI);const pop=spring(clamp((l-3.7)/.7));
+const caret=foc*(Math.sin(t*7)>0?1:0);
+return `<div class="in" style="padding:15px 14px"><div style="font-size:14px;font-weight:600;letter-spacing:-.03em;line-height:1.08">Send a note <span style="color:var(--fogink)">straight to my inbox.</span></div>
+<div class="abs" style="left:14px;right:14px;top:58px;bottom:14px;opacity:${formOp}">
+<div class="row" style="font-size:8px;font-weight:500;color:rgba(10,10,10,.75)">Message<span class="sp"></span><span style="font-size:7px;font-weight:400;color:var(--fogink);opacity:${clamp(n/3)}">${n}/1500</span></div>
+<div style="margin-top:5px;height:58px;border-radius:10px;padding:8px 9px;font-size:8.5px;line-height:1.4;background:${hexmix('#ededed','#ffffff',foc)};box-shadow:inset 0 0 0 ${1.6*foc}px var(--ink)">${msg.slice(0,n)}<i style="display:inline-block;width:1.2px;height:10px;margin-left:1px;vertical-align:-1.5px;background:var(--ink);opacity:${caret}"></i></div>
+<div class="pill" style="display:flex;margin-top:10px;height:30px;gap:7px;font-size:8.5px;background:${hexmix('#0a0a0a','#1c1c1c',press)};color:#fff;transform:scale(${1-.03*press})">Write the email${ic.ar('#fff',9)}</div>
+<div style="margin-top:8px;font-size:6.5px;color:var(--fogink)">Opens your email app. Nothing is stored here.</div></div>
+<div class="abs" style="left:14px;right:14px;top:58px;border-radius:13px;background:var(--paper);padding:13px 12px;opacity:${sent};transform:scale(${.4+.6*pop})"><div style="font-size:9.5px;font-weight:600;line-height:1.3;letter-spacing:-.02em">Your mail app should be open with the message ready.</div><div style="font-size:8px;font-weight:500;margin-top:9px;text-decoration:underline;text-underline-offset:2px">Edit message</div></div></div>`};
+
+// EN/TR switch with the sliding knob (components/layout/lang-switch.tsx)
+W.lang=(t)=>{const {a,b,l}=cyc(t,3.1,2.0,2);const kn=mix(a,b,spring(clamp(l/.5)));const q=soft(clamp(l/.25));const tp=soft(clamp((l-.3)/.4)),to=soft(clamp((l-.1)/.25));const T=['Selected work.','Seçili işler.'];
+const lab=(i,op,y)=>`<div class="abs dsp" style="left:0;top:50%;font-size:13.5px;line-height:1.2;white-space:nowrap;opacity:${op};transform:translateY(calc(-50% + ${y}px))">${T[i]}</div>`;
+return `<div class="in row" style="padding:0 13px 0 15px"><div style="position:relative;flex:1;height:30px">${lab(a,1-to,-6*to)}${lab(b,tp,6*(1-tp))}</div>
+<div style="position:relative;display:flex;padding:2px;border-radius:999px;background:var(--paper3)"><div class="abs" style="top:2px;left:2px;width:32px;height:26px;border-radius:13px;background:var(--ink);transform:translateX(${kn*32}px)"></div>${['EN','TR'].map((x,i)=>{const on=i===b?q:i===a?1-q:0;return `<div style="position:relative;width:32px;height:26px;display:flex;align-items:center;justify-content:center;font-size:8px;font-weight:600;letter-spacing:.03em;color:${hexmix('#5a5a5a','#ffffff',on)}">${x}</div>`}).join('')}</div></div>`};
+
+// Pill tones: hover is a colour change, press is a small scale (components/ui/pill.tsx)
+W.pills=(t)=>{const X=[['Light','#ffffff','#f7f7f7','#0a0a0a',54],['Dark','#0a0a0a','#2a2a2a','#ffffff',52],['Accent','#ff5a1f','#ff7340','#0a0a0a',60]];const {a,b,l}=cyc(t,1.7,1.9,3);const q=soft(clamp(l/.3));const pr=Math.sin(clamp((l-.35)/.45)*Math.PI);
+return `<div class="in row" style="justify-content:center;gap:5px">${X.map((x,i)=>{const on=i===b?q:i===a?1-q:0;return `<div class="pill" style="width:${x[4]}px;height:28px;gap:4px;font-size:8.5px;background:${hexmix(x[1],x[2],on)};color:${x[3]};transform:scale(${1-(i===b?.06*pr:0)})">${x[0]}${ic.aur(x[3],8)}</div>`}).join('')}</div>`};
+
+// Opening intro: name rises, counter 0 → 100 with the dot bar, panel lifts on a curved edge (components/layout/intro.tsx)
+W.intro=(t)=>{const P=6.4,o=.7;const l=st(t,P,o).l;
+const load=eLoad(clamp((l-.35)/2.3));const n=Math.round(load*100);
+const lift=eQuint(clamp((l-3.05)/.85));const cOut=soft(clamp((l-3.05)/.6));const back=soft(clamp((l-5.5)/.6));
+const word=i=>`transform:translateY(${(1-eExpo(clamp((l-.05-i*.08)/.85)))*110}%)`;
+const mask='display:inline-block;overflow:hidden;vertical-align:bottom;padding:.05em .07em .1em 0';
+const N=12,W0=122,stp=(W0-5)/(N-1),edge=30,fx=load*(W0+edge);
+const dots=full=>Array.from({length:N},(_,i)=>`<i class="abs" style="left:${i*stp}px;top:0;width:5px;height:5px;border-radius:50%;background:${hexmix('#e1e1e1','#ff5a1f',full?clamp((fx-i*stp)/edge):0)}"></i>`).join('');
+const panel=live=>`<div class="in" style="padding:14px;display:flex;flex-direction:column"><div class="dsp" style="font-size:38px;line-height:1">${live?n:0}<span style="opacity:.35">%</span></div><div class="sp"></div>
+<div class="mono" style="${mask}"><span style="display:block;${live?word(0):'opacity:0'}">Senior UX/UI Designer</span></div>
+<div class="dsp" style="font-size:17px;line-height:1;margin-top:3px;white-space:nowrap">${live?['Mert','Can','Bakır'].map((w,i)=>`<span style="${mask};margin-right:.14em"><span style="display:inline-block;${word(i+1)}">${w}</span></span>`).join(''):`<span style="${mask}">&nbsp;</span>`}</div>
+<div style="position:relative;height:5px;margin-top:9px">${dots(live)}</div></div>`;
+const hr=eExpo(clamp((l-3.3)/.9));
+return `<div class="in" style="background:var(--ink);color:#fff;padding:14px;display:flex;flex-direction:column;justify-content:flex-end"><div style="opacity:${hr};transform:translateY(${(1-hr)*10}px)"><div class="dsp" style="font-size:27px;line-height:.86">Mert Can<br>Bakır<span style="color:${A}">.</span></div><div style="font-size:9px;font-weight:600;letter-spacing:-.04em;margin-top:6px;opacity:.9">Senior UX/UI Designer</div></div></div>
+<div class="in" style="background:#fff;transform:translateY(${-lift*184}px)"><div class="in" style="opacity:${1-cOut};transform:translateY(${-9*cOut}px)">${panel(1)}</div><div class="abs" style="top:calc(100% - 1px);left:-15%;width:130%;height:26px;background:#fff;border-radius:0 0 50% 50%;transform-origin:50% 0;transform:scaleY(${1-lift})"></div></div>
+<div class="in" style="background:#fff;opacity:${back}">${panel(0)}</div>`};
+
+// Fluid type scale and its tracking (@theme in globals.css)
+W.type=(t)=>{const T=[['hero','-0.06em',60,-.06],['display','-0.06em',50,-.06],['h1','-0.04em',40,-.04],['h2','-0.03em',31,-.03],['lead','-0.012em',22,-.012]];const {a,b,l}=cyc(t,2.5,1.9,5);const p=spring(clamp(l/.8)),q=soft(clamp(l/.4));
+const fs=mix(T[a][2],T[b][2],p),ls=mix(T[a][3],T[b][3],p);
+const lab=(i,op,y)=>`<div class="abs" style="right:0;top:0;text-align:right;opacity:${op};transform:translateY(${y}px)"><div style="font-size:9.5px;font-weight:600;letter-spacing:-.02em">text-${T[i][0]}</div><div style="font-size:7px;color:var(--fogink);margin-top:2px">${T[i][1]}</div></div>`;
+return `<div class="in" style="padding:13px 14px"><div style="position:relative;height:24px"><span class="mono">Type</span>${lab(a,1-q,-5*q)}${lab(b,q,5*(1-q))}</div>
+<div class="abs" style="left:12px;bottom:15px;font-size:60px;font-weight:600;letter-spacing:${ls}em;line-height:.74;transform-origin:0 100%;transform:scale(${fs/60})">Aa</div></div>`};
+
+// Approach step card: progress dots, title, body (components/sections/approach.tsx)
+W.approach=(t)=>{const S=[['Research','Interviews, usability tests and A/B tests decide what is worth designing.'],['Structure','User flows and information architecture come before pixels, while change is still cheap.'],['Prototype','The riskiest interactions are prototyped in Figma and tested before anyone builds them.'],['Systemise','A shared design system, clear handoff and design QA keep what ships true to the design.']];
+const {a,b,l}=cyc(t,3.3,1.8,4);const q=soft(clamp((l-.1)/.45)),qo=soft(clamp(l/.3));
+const lay=(i,op,y)=>`<div class="abs" style="left:0;right:0;bottom:0;opacity:${op};transform:translateY(${y}px)"><div style="font-size:17px;font-weight:600;letter-spacing:-.03em;line-height:1.1">${S[i][0]}</div><div style="font-size:7.5px;line-height:1.5;color:rgba(255,255,255,.75);margin-top:5px;height:46px">${S[i][1]}</div></div>`;
+const dots=[0,1,2,3].map(d=>{const dl=clamp((l-d*.06)/.35);const lv=mix(d<=a?1:0,d<=b?1:0,soft(dl));const pop=d<=b&&d>a?1+.6*Math.sin(Math.PI*clamp((l-d*.06)/.45)):1;return `<i style="width:5px;height:5px;border-radius:50%;background:${hexmix('#494949','#ff5a1f',lv)};transform:scale(${pop})"></i>`}).join('');
+return `<div class="in" style="padding:8px"><div style="position:relative;height:100%;border-radius:15px;background:var(--ink3);padding:13px"><div class="row" style="gap:4px">${dots}</div><div class="abs" style="left:13px;right:13px;bottom:10px;top:30px">${lay(a,1-qo,-6*qo)}${lay(b,q,8*(1-q))}</div></div></div>`};
+
+// Motion tokens: the two easing curves, a dot on the curve and a knob moving with it
+W.ease=(t)=>{const E=[['ease-expo','.16, 1, .3, 1',[.16,1,.3,1]],['ease-quint','.83, 0, .17, 1',[.83,0,.17,1]]];const {a,b,l}=cyc(t,3.2,1.6,2);
+const m=soft(clamp(l/.5));const c=E[a][2].map((v,i)=>mix(v,E[b][2][i],m));const f=cb(...E[b][2]);
+const p=clamp((l-.6)/1.3),e=f(p),ret=soft(clamp((l-2.4)/.6));const X=x=>4+114*x,Y=y=>46-40*y;
+const dop=soft(clamp((l-.25)/.3))*(1-soft(clamp((l-2.3)/.4)));
+const lab=(i,op,y)=>`<div class="abs row" style="left:0;right:0;top:0;opacity:${op};transform:translateY(${y}px)"><span style="font-size:9.5px;font-weight:600;letter-spacing:-.02em">${E[i][0]}</span><span class="sp"></span><span class="mono" style="letter-spacing:.02em;text-transform:none">${E[i][1]}</span></div>`;
+return `<div class="in" style="padding:13px 14px"><div style="position:relative;height:12px">${lab(a,1-m,-5*m)}${lab(b,m,5*(1-m))}</div>
+<svg width="122" height="52" viewBox="0 0 122 52" style="margin-top:5px;overflow:visible"><path d="M4 46H118M4 6H118" stroke="rgba(10,10,10,.08)" stroke-width="1"/><path d="M4 46L118 6" stroke="rgba(10,10,10,.18)" stroke-width="1" stroke-dasharray="2 3"/><path d="M${X(0)},${Y(0)} C${X(c[0])},${Y(c[1])} ${X(c[2])},${Y(c[3])} ${X(1)},${Y(1)}" fill="none" stroke="#0a0a0a" stroke-width="1.8" stroke-linecap="round"/><circle cx="${X(p)}" cy="${Y(e)}" r="${6*dop}" fill="${A}" opacity=".22"/><circle cx="${X(p)}" cy="${Y(e)}" r="3.2" fill="${A}" opacity="${dop}"/></svg>
+<div style="position:relative;margin-top:7px;height:14px;border-radius:7px;background:var(--paper3)"><div class="abs" style="top:2px;left:2px;width:28px;height:10px;border-radius:5px;background:var(--ink);transform:translateX(${e*(1-ret)*90}px)"></div></div></div>`};
+
+// Footer links: underline draws in from the left, leaves to the right (.link-underline)
+W.link=(t)=>{const N=['Work','Approach','Experience','Contact'];const {a,b,l}=cyc(t,1.9,1.5,4);const e=eExpo(clamp(l/.45));
+return `<div class="in" style="padding:14px"><div class="mono">Navigate</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px 6px;margin-top:11px">${N.map((x,i)=>{const s=i===b?e:i===a?1-e:0;return `<div><span style="position:relative;display:inline-block;font-size:11.5px;font-weight:500;letter-spacing:-.025em;padding-bottom:3px">${x}<i class="abs" style="left:0;right:0;bottom:0;height:1.3px;background:currentColor;transform:scaleX(${s});transform-origin:${i===b?'left':'right'}"></i></span></div>`}).join('')}</div></div>`};
+
+// Project card: typographic cover with its motif, cursor-follow "Open" tag, arrow turning accent (work.tsx, project-cover.tsx, cursor-badge.tsx)
+W.project=(t)=>{const P=4.6,o=1.3;const {a,b,l}=cyc(t,P,o,5);const m=soft(clamp(l/.7));
+const off=1-soft(clamp((l-3.6)/.4));const hov=soft(clamp((l-1.55)/.3))*off;const zoom=eExpo(clamp((l-1.55)/.7))*off;
+const P0=[262,252],A1=[170,106],B1=[102,64];const lerp=(u,v,q)=>[mix(u[0],v[0],q),mix(u[1],v[1],q)];
+const cur=x=>x<1?P0:x<1.75?lerp(P0,A1,io((x-1)/.75)):x<3.35?lerp(A1,B1,io((x-1.75)/1.6)):x<3.7?B1:lerp(B1,P0,io((x-3.7)/.8));
+const c=cur(l),bp=cur(l-.07);const click=Math.sin(clamp((l-3.35)/.3)*Math.PI);
+const bin=spring(clamp((l-1.6)/.55)),bout=soft(clamp((l-3.45)/.25));const ink=b===1;
+const push=eQuint(clamp(l/.9)),fo=soft(clamp(l/.25)),fi=soft(clamp((l-.3)/.4));
+const cover=(i,ty,sc)=>{const p=PR[i];return `<div class="abs grain" style="inset:0;background:${p[3]};color:${p[4]};transform:translateY(${ty}%) scale(${sc})">${motifSvg(p,123,92,'right:13px;top:15px')}<div class="abs dsp" style="left:13px;right:40px;bottom:12px;font-size:23px">${p[0]}</div></div>`};
+const foot=(i,op,y)=>{const p=PR[i];return `<div class="abs" style="left:0;top:0;right:44px;opacity:${op};transform:translateY(${y}px)"><div style="font-size:9.5px;font-weight:500">${p[1]}</div><div style="font-size:8.5px;line-height:1.38;color:rgba(10,10,10,.75);margin-top:3px">${p[2]}</div></div>`};
+return `<div class="in" style="padding:6px"><div style="position:relative;height:152px;border-radius:14px;overflow:hidden"><div class="in" style="transform:scale(${1+.03*zoom})">${cover(a,-18*push,1-.06*push)}${cover(b,100*(1-push),1)}</div></div>
+<div class="abs" style="left:18px;right:14px;top:172px;bottom:12px">${foot(a,1-fo,-5*fo)}${foot(b,fi,5*(1-fi))}<div class="abs" style="right:0;bottom:2px;width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:${hexmix('#0a0a0a','#ff5a1f',hov)}">${ic.aur(hexmix('#ffffff','#0a0a0a',hov),11)}</div></div>
+<div class="abs pill" style="left:0;top:0;height:22px;padding:0 9px;gap:4px;font-size:8.5px;font-weight:600;background:${ink?'#0a0a0a':A};color:${ink?'#fff':'#0a0a0a'};box-shadow:0 6px 16px ${ink?'rgba(10,10,10,.35)':'rgba(255,90,31,.35)'};transform-origin:0 0;transform:translate(${bp[0]+9}px,${bp[1]+11}px) scale(${bin*(1-bout)}) rotate(${-20*(1-bin)+20*bout}deg);opacity:${clamp(bin*3)*(1-bout)}">Open${ic.aur(ink?'#fff':'#0a0a0a',8)}</div>
+<svg class="abs" width="15" height="15" viewBox="0 0 24 24" style="left:0;top:0;opacity:${clamp((l-1)/.15)*(1-clamp((l-4.35)/.15))};transform-origin:0 0;transform:translate(${c[0]}px,${c[1]}px) scale(${1-.16*click})"><path d="M4 2.5l15.5 8.6-7.2 1.7-3.4 6.7z" fill="#0a0a0a" stroke="#fff" stroke-width="1.7" stroke-linejoin="round"/></svg></div>`};
+
+// Case-study chapter bar: liquid glass capsule, sliding ink pill, accent dot (components/case-study/chapter-nav.tsx)
+W.chapter=(t)=>{const C=['Overview','Problem','Discovery','Approach'];const wI=53;const {a,b,l}=cyc(t,2.3,1.7,4);const p=spring(clamp(l/.65)),q=soft(clamp(l/.3));const x=mix(a,b,p);
+return `<div class="in row" style="justify-content:center"><div style="position:relative;display:flex;padding:3px;border-radius:999px;background:rgba(255,255,255,.62);box-shadow:inset 0 1px .5px rgba(255,255,255,.95),inset 0 -1px .5px rgba(255,255,255,.45),inset 0 0 12px rgba(255,255,255,.35),0 0 0 .5px rgba(10,10,10,.06),0 10px 22px -12px rgba(10,10,10,.32)">
+<div class="abs" style="left:3px;top:3px;width:${wI}px;height:26px;border-radius:13px;background:var(--ink);transform:translateX(${x*wI}px)"></div>
+${C.map((c,i)=>{const on=i===b?q:i===a?1-q:0;const d=i===b?spring(clamp((l-.12)/.5)):i===a?1-q:0;return `<div class="row" style="position:relative;width:${wI}px;height:26px;justify-content:center;font-size:8px;font-weight:500;color:${hexmix('#0a0a0a','#ffffff',on)}"><i style="width:${4.5*clamp(d)}px;height:4.5px;margin-right:${3.5*clamp(d)}px;border-radius:50%;background:${A};transform:scale(${d});flex:none"></i>${c}</div>`}).join('')}</div></div>`};
+
+// Experience rows (components/sections/experience.tsx, lib/career.ts)
+W.exp=(t)=>{const R=[['Sep 2025','Present','Elratech Software','Product UI/UX Designer'],['Jan 2024','Apr 2025','Jengal Software','UI/UX Designer'],['Jan 2022','Oct 2023','Internative Software','UI/UX Designer'],['Jan 2019','Jun 2021','KAR Design','Industrial Designer']];
+const {a,b,l}=cyc(t,2.4,2.0,4);const p=spring(clamp(l/.75)),q=soft(clamp(l/.35));const y=mix(a,b,p)*35;
+return `<div class="in" style="padding:15px 12px 12px"><div class="row" style="padding:0 5px;align-items:baseline"><span class="dsp" style="font-size:18px;line-height:1">Experience.</span><span class="sp"></span><span class="dsp" style="font-size:11px;line-height:1;color:rgba(10,10,10,.3)">2019 — Now</span></div>
+<div style="position:relative;margin-top:12px;height:140px"><div class="c abs" style="left:0;right:0;top:0;height:33px;border-radius:11px;transform:translateY(${y}px)"></div>
+${R.map((r,i)=>{const on=i===b?q:i===a?1-q:0;return `<div class="abs row" style="left:0;right:0;top:${i*35}px;height:33px;padding:0 8px 0 10px;gap:9px"><div style="width:40px;font-size:6.5px;line-height:1.4;color:var(--fogink);flex:none">${r[0]} —<br>${r[1]}</div><div><div style="font-size:10.5px;font-weight:600;letter-spacing:-.03em;line-height:1.1">${r[2]}</div><div style="font-size:7.5px;font-weight:500;margin-top:2px;color:${hexmix('#6b6b6b','#0a0a0a',on)}">${r[3]}</div></div><span class="sp"></span><div style="width:18px;height:18px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;background:${hexmix('#e2e2e2','#ff5a1f',on)}">${ic.aur(hexmix('#8f8f8f','#0a0a0a',on),8)}</div></div>`}).join('')}</div></div>`};
+
+// Section titles rising word by word out of a mask (components/ui/text-reveal.tsx)
+W.reveal=(t)=>{const T=[['01','Work',['Selected','work.']],['02','Approach',['How I','work.']],['03','Experience',['Experience.']],['04','Contact',["Let's",'talk.']]];
+const {a,b,l}=cyc(t,3.4,2.3,4);const out=soft(clamp(l/.45)),q=soft(clamp((l-.3)/.4));
+const title=(i,live)=>T[i][2].map((s,j)=>`<div style="overflow:hidden;padding:.07em .08em .16em 0;margin:-.07em 0 -.16em"><div style="${live?`transform:translateY(${(1-eExpo(clamp((l-.4-j*.09)/.85)))*115}%)`:''}">${s}</div></div>`).join('');
+const tag=(i,op)=>`<div class="abs row" style="left:0;top:0;gap:6px;opacity:${op}"><span class="mono" style="color:${A}">${T[i][0]}</span><span class="mono">${T[i][1]}</span></div>`;
+return `<div class="in" style="padding:16px"><div style="position:relative;height:10px">${tag(a,1-out)}${tag(b,q)}</div>
+<div class="abs dsp" style="left:16px;right:8px;bottom:17px;font-size:35px;opacity:${1-out};transform:translateY(${-8*out}px)">${title(a,0)}</div>
+<div class="abs dsp" style="left:16px;right:8px;bottom:17px;font-size:35px">${title(b,1)}</div></div>`};
+
+// Verified numbers counting up (lib/site.ts STATS, components/ui/counter.tsx)
+W.stats=(t)=>{const D=[[7,'','+','Years designing products'],[10,'','+','Digital products delivered'],[5,'','','Industries'],[30,'~','%','Faster handoff via design system']];const P=6.2,o=1.0;const l=st(t,P,o).l;const vis=soft(clamp(l/.35))*(1-soft(clamp((l-5.4)/.6)));
+return `<div class="in" style="padding:14px"><div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:9px 9px;height:100%">${D.map((d,i)=>{const v=Math.round(d[0]*eExpo(clamp((l-.15-i*.1)/1.6)));const r=eExpo(clamp((l-.05-i*.1)/.8));return `<div style="border-top:1px solid rgba(255,255,255,.14);padding-top:7px"><div class="dsp" style="font-size:23.5px;line-height:1;white-space:nowrap;opacity:${vis};transform:translateY(${(1-r)*7}px)">${d[1]}${v}${d[2]}</div><div style="font-size:6.5px;line-height:1.35;color:rgba(255,255,255,.7);margin-top:4px">${d[3]}</div></div>`}).join('')}</div></div>`};
+
+// Colour tokens (@theme in globals.css)
+W.tokens=(t)=>{const C=[['ink','#0a0a0a'],['ink-3','#1c1c1c'],['fog','#8f8f8f'],['paper-3','#e2e2e2'],['white','#ffffff'],['accent','#ff5a1f']];const ord=[5,0,3,2,4,1];const {a,b,l}=cyc(t,2.3,1.6,6);const ia=ord[a],ib=ord[b];const p=spring(clamp(l/.7)),q=soft(clamp(l/.35));
+const pos=i=>[(i%3)*43,Math.floor(i/3)*43];const x=mix(pos(ia)[0],pos(ib)[0],p),y=mix(pos(ia)[1],pos(ib)[1],p);
+const lab=(i,op,yy)=>`<div class="abs row" style="left:0;right:0;top:0;opacity:${op};transform:translateY(${yy}px)"><span style="font-size:9.5px;font-weight:600;letter-spacing:-.02em">${C[i][0]}</span><span class="sp"></span><span class="mono" style="letter-spacing:.04em">${C[i][1]}</span></div>`;
+return `<div class="in" style="padding:15px 14px"><div style="position:relative;height:12px">${lab(ia,1-q,-5*q)}${lab(ib,q,5*(1-q))}</div>
+<div style="position:relative;margin-top:16px;height:79px">${C.map((c,i)=>`<div class="abs" style="left:${pos(i)[0]}px;top:${pos(i)[1]}px;width:36px;height:36px;border-radius:11px;background:${c[1]};box-shadow:inset 0 0 0 1px rgba(10,10,10,.06)"></div>`).join('')}<div class="abs" style="left:-3.5px;top:-3.5px;width:43px;height:43px;border-radius:14px;box-shadow:inset 0 0 0 1.6px var(--ink);transform:translate(${x}px,${y}px)"></div></div></div>`};
+
+// Capability groups: chips pop in one after another (components/sections/capabilities.tsx, lib/career.ts SKILLS)
+W.skills=(t)=>{const G=[['Design tools',['Figma','Adobe XD','Sketch','Illustrator','Photoshop','After Effects']],['Collaboration',['Developer handoff','Design QA','Agile / Scrum','Stakeholder communication','Design documentation']],['3D & product',['3D modelling','SolidWorks','Rhinoceros','KeyShot','V-Ray','3D printing']]];
+const {a,b,l}=cyc(t,4.3,2.1,3);const out=soft(clamp(l/.35));
+const lay=(i,live)=>`<div class="abs" style="inset:0;${live?'':`opacity:${1-out};transform:translateY(${-5*out}px)`}"><div style="font-size:12.5px;font-weight:600;letter-spacing:-.03em;${live?`opacity:${soft(clamp((l-.3)/.4))}`:''}">${G[i][0]}</div><div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:11px">${G[i][1].map((s,j)=>{const p=live?spring(clamp((l-.4-j*.07)/.6)):1;return `<span class="pill" style="height:19px;padding:0 8px;font-size:8px;font-weight:400;background:var(--paper);opacity:${clamp(p*2)};transform:scale(${.6+.4*p})">${s}</span>`}).join('')}</div></div>`;
+return `<div class="in" style="padding:15px 14px"><div style="position:relative;height:100%">${lay(a,0)}${lay(b,1)}</div></div>`};
+
+// Column system: 6 columns on phone and tablet, 12 from desktop (--cols in globals.css)
+W.grid=(t)=>{const {a,b,l}=cyc(t,3.0,2.2,2);const m=mix(a,b,spring(clamp(l/.85)));const q=soft(clamp(l/.35));const W0=122,w6=(W0-30)/6,w12=(W0-44)/12;
+const dev=(i,op)=>`<span class="abs mono" style="right:0;top:2px;opacity:${op}">${i?'Desktop':'Phone'}</span>`;
+return `<div class="in" style="padding:14px"><div style="position:relative;height:13px;font-size:9.5px;font-weight:600;letter-spacing:-.02em">${roll(a?'12':'6',b?'12':'6',l,.6)} columns${dev(a,1-q)}${dev(b,q)}</div>
+<div style="position:relative;margin-top:11px;height:46px;overflow:hidden;border-radius:3px">${Array.from({length:12},(_,i)=>`<i class="abs" style="top:0;bottom:0;left:${mix(i*(w6+6),i*(w12+4),m)}px;width:${mix(w6,w12,m)}px;background:rgba(10,10,10,.05);border-left:1px solid rgba(10,10,10,.14);border-right:1px solid rgba(10,10,10,.14)"></i>`).join('')}</div></div>`};
+
+// Contact call on the accent colour, with the availability pulse
+W.talk=(t,ctx)=>{ctx.bg=A;return `<div class="in" style="padding:14px;display:flex;flex-direction:column"><div class="row" style="align-items:flex-start"><span style="font-size:7.5px;font-weight:500;line-height:1.35;color:rgba(10,10,10,.78);max-width:94px">Open to new senior UX/UI and product design roles.</span><span class="sp"></span><span style="margin:3px 3px 0 0">${pulse(t,'#0a0a0a',6,2)}</span></div><div class="sp"></div>
+<div class="row" style="align-items:flex-end"><div class="dsp" style="font-size:23px;line-height:1">Let's talk.</div><span class="sp"></span><div style="width:24px;height:24px;border-radius:50%;background:var(--ink);display:flex;align-items:center;justify-content:center;flex:none">${ic.aur('#fff',9)}</div></div></div>`};
+
+// Compact header slot: dark glass capsule, accent bar under the active section (components/layout/header.tsx)
+W.nav=(t)=>{const N=[['Work',24],['Approach',40],['Experience',46],['Contact',34]];const gap=5;const xs=[];let x0=0;N.forEach(n=>{xs.push(x0);x0+=n[1]+gap});
+const {a,b,l}=cyc(t,2.1,1.5,4);const p=spring(clamp(l/.65)),q=soft(clamp(l/.3));const ux=mix(xs[a],xs[b],p),uw=mix(N[a][1],N[b][1],p);
+return `<div class="in row" style="justify-content:center"><div class="row" style="height:36px;padding:0 13px;border-radius:18px;background:rgba(18,18,18,.94);box-shadow:inset 0 1px .5px rgba(255,255,255,.28),inset 0 0 0 1px rgba(255,255,255,.08),0 12px 22px -12px rgba(10,10,10,.5)"><div class="row" style="position:relative;gap:${gap}px;height:36px">${N.map((n,i)=>{const on=i===b?q:i===a?1-q:0;return `<div style="width:${n[1]}px;text-align:center;font-size:7.5px;color:${hexmix('#9a9a9a','#ffffff',on)}">${n[0]}</div>`}).join('')}<div class="abs" style="left:3px;bottom:8px;width:46px;height:1.6px;background:${A};clip-path:inset(0 ${52-uw}px 0 0 round 1px);transform:translateX(${ux}px)"></div></div></div></div>`};
+
+// Case study opening as a bottom sheet over the work list (components/work/project-sheet.tsx)
+W.sheet=(t)=>{const P=5.6,o=1.9;const S=st(t,P,o);const l=S.l,k=S.k;const pj=i=>PR[md(k+i,5)];
+const open=soft(clamp((l-.6)/.8))*(1-eQuint(clamp((l-3.5)/.65)));const tap=Math.sin(clamp((l-.3)/.4)*Math.PI);const sh=soft(clamp((l-4.3)/.8));const cp=Math.sin(clamp((l-3.3)/.35)*Math.PI);
+const card=i=>{const p=pj(i);return `<div class="abs" style="left:0;right:0;top:0;height:86px;background:#fff;border-radius:10px;padding:3px;transform:translateY(${(i-sh)*92}px) scale(${i===0?1-.03*tap:1});opacity:${i===0?1-sh:1}"><div style="height:58px;border-radius:7.5px;background:${p[3]};color:${p[4]};position:relative;overflow:hidden">${motifSvg(p,56,42,'right:6px;top:6px')}<div class="abs dsp" style="left:7px;bottom:6px;font-size:10px">${p[0]}</div></div><div style="font-size:6.5px;font-weight:500;padding:6px 5px 0">${p[1]}</div></div>`};
+const p=pj(0);const rise=j=>{const r=eExpo(clamp((l-.85-j*.09)/.8));return `opacity:${r};transform:translateY(${(1-r)*8}px)`};
+return `<div class="in" style="padding:10px"><div style="position:relative;height:100%;border-radius:18px;background:var(--paper);overflow:hidden;box-shadow:0 0 0 1px rgba(10,10,10,.05)">
+<div class="row" style="padding:11px 11px 0"><span style="font-size:7.5px;font-weight:600;letter-spacing:-.02em">Mert Can Bakır</span><span class="sp"></span><span style="display:flex;flex-direction:column;align-items:flex-end;gap:2.5px"><i style="width:11px;height:1.3px;background:var(--ink)"></i><i style="width:7px;height:1.3px;background:var(--ink)"></i></span></div>
+<div class="dsp" style="font-size:16px;padding:12px 11px 0">Selected work.</div>
+<div class="row" style="gap:3px;padding:9px 11px 0;font-size:6px;font-weight:500"><span class="pill" style="height:13px;padding:0 6px;background:var(--ink);color:#fff">All</span><span class="pill" style="height:13px;padding:0 6px;background:#fff">Healthcare</span><span class="pill" style="height:13px;padding:0 6px;background:#fff">B2B SaaS</span></div>
+<div class="abs" style="left:8px;right:8px;top:72px;bottom:0;overflow:hidden">${card(0)}${card(1)}${card(2)}</div>
+<div class="in" style="background:rgba(10,10,10,${.45*open})"></div>
+<div class="abs" style="left:0;right:0;top:20px;height:240px;background:#fff;border-radius:16px 16px 0 0;padding:8px;transform:translateY(${(1-open)*238}px);box-shadow:0 -8px 24px rgba(10,10,10,${.18*open})">
+<div class="row" style="height:20px"><div class="row" style="height:18px;padding:0 2px;border-radius:9px;background:var(--paper)"><span class="row" style="height:14px;padding:0 6px;border-radius:7px;background:var(--ink);color:#fff;font-size:6px;font-weight:500;gap:3px"><i style="width:3.5px;height:3.5px;border-radius:50%;background:${A}"></i>Overview</span><span style="font-size:6px;font-weight:500;padding:0 6px">Problem</span></div><span class="sp"></span><div style="width:18px;height:18px;border-radius:50%;background:var(--paper);display:flex;align-items:center;justify-content:center;transform:scale(${1-.16*cp})">${ic.x('#0a0a0a',8)}</div></div>
+<div style="height:78px;margin-top:7px;border-radius:11px;background:${p[3]};color:${p[4]};position:relative;overflow:hidden;${rise(0)}">${motifSvg(p,64,48,'right:8px;top:8px')}<div class="abs dsp" style="left:9px;right:34px;bottom:8px;font-size:15px">${p[0]}</div></div>
+${['Challenge','Approach','Outcome'].map((g,j)=>`<div style="margin-top:10px;${rise(j+1)}"><div style="font-size:6.5px;font-weight:600">${g}</div><div style="height:4px;border-radius:2px;background:var(--paper3);margin-top:5px"></div><div style="height:4px;width:${[72,58,44][j]}%;border-radius:2px;background:var(--paper3);margin-top:3px"></div></div>`).join('')}</div></div></div>`};
+
+// Awards (lib/career.ts AWARDS): a stack that pushes down as the next one arrives
+W.awards=(t)=>{const N=[['2018','IDDMIB Design Together','3rd Place'],['2018','Unilever Designathon','Mention'],['2017','DesignNow — Istanbul Taxi','1st Place',1],['2017','Zeki Yurtbay Ceramic Design','3rd Place'],['2016','Plastic & Metal Packaging Design','Mention']];const S=2.6,o=1.8,H=42;const n=Math.floor((t-o)/S);
+let h='';for(let i=n-3;i<=n+1;i++){const loc=t-(o+i*S);if(loc<0)continue;let depth=0;for(let j=i+1;j<=n+1;j++)depth+=soft(clamp((t-(o+j*S))/.6));const inn=spring(clamp(loc/.7));const it=N[md(-i,N.length)];
+ const y=depth*H-(1-inn)*22;const sc=1-Math.max(0,depth-2)*.08;const op=clamp(inn*1.5)*clamp(3-depth);
+ h+=`<div class="c abs" style="left:0;right:0;top:0;height:36px;padding:7px 10px 0;border-radius:12px;opacity:${op};transform:translateY(${y}px) scale(${sc});z-index:${100-Math.round(depth*10)}"><div style="font-size:8.5px;font-weight:600;letter-spacing:-.02em;white-space:nowrap">${it[1]}</div><div class="row" style="gap:4px;margin-top:3px;font-size:7px;color:var(--fogink)">${it[3]?`<i style="width:4px;height:4px;border-radius:50%;background:${A}"></i>`:''}<span style="color:${it[3]?'#0a0a0a':'#6b6b6b'};font-weight:${it[3]?600:400}">${it[2]}</span><span class="sp"></span><span>${it[0]}</span></div></div>`}
+return `<div class="in" style="padding:14px 10px 10px"><div class="row" style="padding:0 5px"><span class="dsp" style="font-size:14px;line-height:1">Awards</span><span class="sp"></span><span class="mono">2016 — 2018</span></div><div style="position:relative;margin-top:11px;height:126px">${h}</div></div>`};
+
+// Footer: copyright line and the cropped, fading wordmark (components/layout/footer.tsx, footer-wordmark.tsx)
+W.wordmark=(t)=>{const x=14-t*8.5;return `<div class="in"><div class="row" style="padding:14px 14px 0;font-size:7.5px;color:var(--fogink)"><span>© 2026 Mert Can Bakır</span><span class="sp"></span><span class="row" style="gap:3px">Back to top${ic.up('#6b6b6b',8)}</span></div>
+<div class="abs" style="left:0;right:0;bottom:0;height:41px;overflow:hidden"><div style="display:inline-block;font-size:62px;font-weight:600;letter-spacing:-.03em;line-height:.8;white-space:nowrap;transform:translateX(${x}px);background-image:linear-gradient(to bottom,rgba(10,10,10,1) 12%,rgba(10,10,10,.55) 48%,rgba(10,10,10,.12) 72%,rgba(10,10,10,0) 84%);-webkit-background-clip:text;background-clip:text;color:transparent">Mert Can Bakır</div></div></div>`};
+
+// Copy-email pill: the chip pops to "Copied!" on the accent colour (components/sections/contact.tsx)
+W.email=(t)=>{const P=4.2,o=2.4;const l=st(t,P,o).l;const press=Math.sin(clamp(l/.35)*Math.PI);
+const c=soft(clamp((l-.2)/.15))*(1-soft(clamp((l-2.6)/.15)));const pin=spring(clamp((l-.2)/.55)),pbk=l<2.6?1:spring(clamp((l-2.6)/.55));
+const chip=(html,bg,fg,op,sc)=>`<div class="abs pill" style="right:0;top:0;height:28px;padding:0 9px;gap:3px;font-size:7.5px;font-weight:600;background:${bg};color:${fg};opacity:${op};transform:scale(${sc})">${html}</div>`;
+return `<div class="in row" style="justify-content:center"><div style="position:relative;width:180px;height:34px;border-radius:17px;background:#fff;color:var(--ink);transform:scale(${1-.025*press})"><div class="abs" style="left:12px;top:0;line-height:34px;font-size:7.3px;font-weight:500">mertcanbakir94@gmail.com</div><div class="abs" style="right:3px;top:3px;width:60px;height:28px">${chip('Copy email','#0a0a0a','#fff',1-c,.4+.6*pbk)}${chip(`Copied!${ic.chk('#0a0a0a',8)}`,A,'#0a0a0a',c,.4+.6*pin)}</div></div></div>`};
+
+// layout x: 22,232,392,642,802  w: 200,150,240,150,200 — every column sums to 720 with 10px gaps
+const L=[
+['hero',22,24,200,236,'d'],['filter',22,270,200,92,''],['form',22,372,200,206,'w'],['lang',22,588,200,76,''],['pills',22,674,200,70,''],
+['intro',232,24,150,156,'w'],['type',232,190,150,130,''],['approach',232,330,150,176,'d'],['ease',232,516,150,118,''],['link',232,644,150,100,''],
+['project',392,24,240,256,'w'],['chapter',392,290,240,58,''],['exp',392,358,240,196,''],['reveal',392,564,240,180,''],
+['stats',642,24,150,150,'d'],['tokens',642,184,150,146,''],['skills',642,340,150,174,'w'],['grid',642,524,150,100,''],['talk',642,634,150,110,''],
+['nav',802,24,200,64,''],['sheet',802,98,200,272,''],['awards',802,380,200,174,''],['wordmark',802,564,200,100,''],['email',802,674,200,70,'d']];
+function draw(t){let h='';for(const [k,x,y,w,hh,cls] of L){const d=.12+(x/1024)*.55+(y/768)*.38;const p=clamp((t-d)/.75);const sc=.86+.14*spring(p);const op=expo(clamp((t-d)/.3));const ci=expo(clamp((t-d-.12)/.45));
+ const ctx={};const body=W[k](t,ctx);const bg=ctx.bg?`background:${ctx.bg};`:'';
+ h+=`<div class="t ${cls}" style="left:${x}px;top:${y}px;width:${w}px;height:${hh}px;${bg}opacity:${op};transform:scale(${sc})"><div class="in" style="opacity:${ci};transform:translateY(${(1-ci)*6}px)">${body}</div></div>`}
+document.getElementById('root').innerHTML=h}
+window.draw=draw;draw(+(location.hash.slice(1)||3));
+</script></body></html>
