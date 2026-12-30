@@ -52,9 +52,10 @@ export type Chapter = (typeof CHAPTERS)[number];
 /**
  * `phone` sits on a white card; `device` is the bare phone, for coloured bands;
  * `mockup` is a finished device render (the phone is part of the image), shown whole
- * at phone width with no frame drawn around it.
+ * at phone width with no frame drawn around it; `stage` stands a browser window or a phone that
+ * is part of the image on a ground, so its edges show on any band; a gallery of them shares one.
  */
-export type MediaFrame = "none" | "browser" | "phone" | "device" | "mockup";
+export type MediaFrame = "none" | "browser" | "phone" | "device" | "mockup" | "stage";
 
 export interface Annotation {
   /** position of the numbered marker, in % of the image */
@@ -248,7 +249,8 @@ export type BentoCell =
 export type StackedCell = Exclude<BentoCell, { type: "stack" }>;
 
 /** How the images of a `media` block sit side by side: one per row, or two, three or four in a row. */
-export type MediaLayout = "full" | "two" | "three" | "four";
+/** `strip`: images of different proportions in one row at one height, over the full width (the same page at several breakpoints). */
+export type MediaLayout = "full" | "two" | "three" | "four" | "strip";
 
 export type Block =
   | { kind: "text"; paragraphs: L<string[]> }

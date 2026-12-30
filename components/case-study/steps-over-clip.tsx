@@ -110,7 +110,7 @@ export function StepsOverClip({ src, phoneSrc, cues, labels, head, children }: S
         </Reveal>
         <Reveal delay={STEPS_DELAY} className="mt-6 sm:mt-10">
           {/* phones: a cut of its own is a phone on the band's ground, 280 px wide with 5 px around it; the wide clip keeps the full width */}
-          <div className={`relative mx-auto overflow-hidden ${phoneSrc ? "max-sm:max-w-[290px] sm:rounded-2xl" : "rounded-2xl"}`}>
+          <div className={`relative mx-auto overflow-hidden ${phoneSrc ? "max-sm:max-w-[290px] sm:rounded-2xl" : "rounded-shot sm:rounded-2xl"}`}>
             <ClipView ref={ref} src={file}>
               {children}
             </ClipView>

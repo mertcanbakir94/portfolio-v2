@@ -109,7 +109,7 @@ function BentoCellView({ cell: c, delay, locale, stacked = false }: CellProps<Be
 }
 
 /* A cell that is one image or one stack of colours has no card around it: its content runs to the rounded edge. */
-const BLEED_CELL = "min-w-0 overflow-hidden rounded-[24px]";
+const BLEED_CELL = "min-w-0 overflow-hidden rounded-shot sm:rounded-[24px]";
 
 /** Width a full-bleed image is drawn at: its share of the grid from lg up, one or both tablet columns, the screen on phones. */
 function bleedSizes(span: BentoSpan): string {
@@ -224,7 +224,7 @@ function CellImage({ media: m, locale, strip }: CellImageProps) {
   if (strip) {
     return (
       // as a panning image does (media.tsx): the strip scrolls in its own box, never the page; focusable so the keyboard can scroll it
-      <SwipeScroller role="group" aria-label={getDict(locale).cs.scrollImage} focusable className="no-bar w-full overflow-x-auto overflow-y-hidden rounded-[16px]">
+      <SwipeScroller role="group" aria-label={getDict(locale).cs.scrollImage} focusable className="no-bar w-full overflow-x-auto overflow-y-hidden rounded-shot sm:rounded-[16px]">
         <div className={`relative ${STRIP_MIN_W}`} style={{ aspectRatio: m.ratio }}>
           <CaseImage src={m.src} alt={m.alt[locale]} fill sizes={STRIP_SIZES} className="object-cover" />
         </div>
@@ -232,7 +232,7 @@ function CellImage({ media: m, locale, strip }: CellImageProps) {
     );
   }
   return (
-    <div className="relative w-full overflow-hidden rounded-[16px]" style={{ aspectRatio: m.ratio }}>
+    <div className="relative w-full overflow-hidden rounded-shot sm:rounded-[16px]" style={{ aspectRatio: m.ratio }}>
       <CaseImage src={m.src} alt={m.alt[locale]} fill sizes={CELL_SIZES} className="object-cover" />
     </div>
   );

@@ -118,15 +118,15 @@ export function PanZoom({ src, alt, ratio, labels, children, compact }: PanZoomP
         onClick={show}
         aria-haspopup="dialog"
         aria-label={`${labels.open}: ${alt}`}
-        className="group relative block w-full cursor-zoom-in overflow-hidden rounded-[18px] text-left focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-fg"
+        className="group relative block w-full cursor-zoom-in overflow-hidden rounded-shot text-left after:pointer-events-none after:absolute after:inset-0 after:rounded-[inherit] after:ring-1 after:ring-inset after:ring-line-ink after:content-[''] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-fg"
       >
         {children}
         {compact ? (
           <span
             aria-hidden
-            className="absolute bottom-3 right-3 grid h-11 w-11 place-items-center rounded-full bg-white text-ink shadow-[0_0_0_1px_rgba(10,10,10,0.06),0_8px_20px_-10px_rgba(0,0,0,0.5)] transition-transform duration-300 ease-out group-hover:scale-105 sm:bottom-5 sm:right-5"
+            className="absolute bottom-2 right-2 grid h-9 w-9 place-items-center rounded-full bg-white text-ink shadow-[0_0_0_1px_rgba(10,10,10,0.06),0_8px_20px_-10px_rgba(0,0,0,0.5)] transition-transform duration-300 ease-out group-hover:scale-105 sm:bottom-5 sm:right-5 sm:h-11 sm:w-11"
           >
-            <Expand className="h-[18px] w-[18px]" strokeWidth={2.2} />
+            <Expand className="h-4 w-4 sm:h-[18px] sm:w-[18px]" strokeWidth={2.2} />
           </span>
         ) : (
           <>

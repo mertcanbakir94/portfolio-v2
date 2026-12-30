@@ -249,14 +249,29 @@ const SECTIONS: Section[] = [
     blocks: [
       {
         kind: "media",
+        layout: "strip",
         items: [
           {
-            src: `${DIR}/wireframes.png`,
-            alt: t(
-              "Home page wireframes side by side: desktop at 1440, tablet at 768 and mobile at 390 pixels",
-              "Yan yana ana sayfa wireframe’leri: 1440 masaüstü, 768 tablet ve 390 piksel mobil",
-            ),
-            ratio: "2402 / 1384",
+            src: `${DIR}/wireframe-desktop.png`,
+            alt: t("Home page wireframe on a desktop", "Ana sayfa wireframe’i, masaüstü"),
+            title: t("Desktop · 1440", "Masaüstü · 1440"),
+            ratio: "1260 / 1302",
+            frame: "none",
+            pan: true,
+          },
+          {
+            src: `${DIR}/wireframe-tablet.png`,
+            alt: t("Home page wireframe on a tablet", "Ana sayfa wireframe’i, tablet"),
+            title: t("Tablet · 768", "Tablet · 768"),
+            ratio: "672 / 1302",
+            frame: "none",
+            pan: true,
+          },
+          {
+            src: `${DIR}/wireframe-mobile.png`,
+            alt: t("Home page wireframe on a phone", "Ana sayfa wireframe’i, telefon"),
+            title: t("Mobile · 390", "Mobil · 390"),
+            ratio: "342 / 1302",
             frame: "none",
             pan: true,
           },
@@ -278,20 +293,27 @@ const SECTIONS: Section[] = [
     blocks: [
       {
         kind: "media",
+        layout: "two",
         items: [
           {
             src: `${DIR}/home-desktop.jpg`,
             alt: t("The home page in a desktop browser, with the three product group cards", "Masaüstü tarayıcıda ana sayfa ve üç ürün grubu kartı"),
             ratio: "1200 / 923",
-            frame: "none",
+            frame: "stage",
             pan: true,
           },
           {
-            src: `${DIR}/home-products.jpg`,
-            alt: t("The products page in a desktop browser and on a phone", "Masaüstü tarayıcıda ve telefonda ürünler sayfası"),
-            ratio: "1200 / 628",
-            frame: "none",
+            src: `${DIR}/products-desktop.jpg`,
+            alt: t("The products page in a desktop browser", "Masaüstü tarayıcıda ürünler sayfası"),
+            ratio: "1582 / 1256",
+            frame: "stage",
             pan: true,
+          },
+          {
+            src: `${DIR}/products-phone.webp`,
+            alt: t("The products page on a phone", "Telefonda ürünler sayfası"),
+            ratio: "536 / 1084",
+            frame: "stage",
           },
         ],
       },

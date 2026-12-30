@@ -781,7 +781,7 @@ function AsideFigure({ media: m, locale }: { media: Media; locale: Locale }) {
 
   if (!b) {
     return (
-      <figure className="relative m-0 mx-auto w-full max-w-[560px] overflow-hidden rounded-[20px] lg:max-w-none" style={{ aspectRatio: m.ratio }}>
+      <figure className="relative m-0 mx-auto w-full max-w-[560px] overflow-hidden rounded-shot sm:rounded-[20px] lg:max-w-none" style={{ aspectRatio: m.ratio }}>
         <CaseImage src={m.src} alt={m.alt[locale]} fill sizes={ASIDE_SIZES} className={fit} />
       </figure>
     );
