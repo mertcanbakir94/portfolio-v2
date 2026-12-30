@@ -36,6 +36,7 @@ const SIZES: Record<MediaLayout, string> = {
   two: "(min-width: 640px) 50vw, 100vw",
   three: "(min-width: 640px) 33vw, 100vw",
   four: "(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw",
+  strip: "(min-width: 1280px) 720px, (min-width: 640px) 60vw, 100vw",
 };
 
 interface FigureProps {
@@ -317,6 +318,8 @@ export function Gallery({ items, layout = "full", locale, captions }: GalleryPro
     );
   }
 
+  if (layout === "strip") return <Strip items={shown} locale={locale} />;
+
   const paired = layout === "two" && endsInWindowAndPhone(shown);
   const cols = row ? row.grid : paired ? "sm:grid-cols-[2fr_1fr]" : layout === "two" ? "sm:grid-cols-2" : "";
   const staged = isStaged(shown);
@@ -331,6 +334,29 @@ export function Gallery({ items, layout = "full", locale, captions }: GalleryPro
     </div>
   );
   return staged ? <Stage>{grid}</Stage> : grid;
+}
+
+/**
+ * One page at several breakpoints, edge to edge in the container with nothing behind it: each image is as wide as its
+ * proportions ask, so all stand at one height. On phones the first (the widest) takes a row of its own.
+ */
+function Strip({ items, locale }: { items: Media[]; locale: Locale }) {
+  return (
+    <div className="flex flex-wrap gap-x-3 gap-y-6 sm:flex-nowrap sm:gap-x-5 lg:gap-x-8">
+      {items.map((m, i) => (
+        <div
+          key={m.src ?? m.slot ?? `${i}`}
+          className="min-w-0 flex-[var(--share)_1_0] max-sm:first:basis-full"
+          // times ten: a row whose shares add up to less than 1 would not fill its width
+          style={{ "--share": ratioOf(m.ratio) * 10 } as CSSProperties}
+        >
+          <Reveal delay={i * ITEM_STAGGER} y={ITEM_RISE}>
+            <MediaFigure media={m} locale={locale} sizes={SIZES.strip} />
+          </Reveal>
+        </div>
+      ))}
+    </div>
+  );
 }
 
 interface VersionsProps {

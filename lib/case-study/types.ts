@@ -249,7 +249,8 @@ export type BentoCell =
 export type StackedCell = Exclude<BentoCell, { type: "stack" }>;
 
 /** How the images of a `media` block sit side by side: one per row, or two, three or four in a row. */
-export type MediaLayout = "full" | "two" | "three" | "four";
+/** `strip`: images of different proportions in one row at one height, over the full width (the same page at several breakpoints). */
+export type MediaLayout = "full" | "two" | "three" | "four" | "strip";
 
 export type Block =
   | { kind: "text"; paragraphs: L<string[]> }

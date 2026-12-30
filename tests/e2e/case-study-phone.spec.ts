@@ -44,13 +44,47 @@ for (const c of CASES) {
       expect(right.y + right.height / 2).toBeCloseTo(left.y + left.height / 2, 0);
     });
 
-    test("sets the flow as two rows of steps on a phone", async ({ page }) => {
-      await page.setViewportSize(PHONE);
-      await page.goto(c.path);
-      const steps = page.locator(`${c.flow} ol > li:visible`);
-      await expect(steps).toHaveCount(7);
-      const rows = new Set(await steps.evaluateAll((items) => items.map((item) => Math.round(item.getBoundingClientRect().top))));
-      expect(rows.size).toBe(2);
-    });
+    for (const [screen, width, columns, rows] of [["a phone", 390, 2, 4], ["a wide screen", 1280, 4, 2]] as const) {
+      test(`sets the flow as cards, ${columns} in a row, on ${screen}`, async ({ page }) => {
+        await page.setViewportSize({ width, height: 844 });
+        await page.goto(c.path);
+        const steps = page.locator(`${c.flow} ol > li:visible`);
+        await expect(steps).toHaveCount(7);
+        const boxes = await steps.evaluateAll((items) => items.map((item) => item.getBoundingClientRect().toJSON() as { top: number; right: number }));
+        const tops = boxes.map((box) => Math.round(box.top));
+        expect(new Set(tops).size).toBe(rows);
+        expect(tops.filter((top) => top === tops[0])).toHaveLength(columns);
+        // the last card closes its row
+        expect(boxes[6].right).toBeCloseTo(boxes[columns - 1].right, 0);
+      });
+    }
   });
 }
+
+test.describe("wireframes at three breakpoints", () => {
+  const images = (page: Page) => page.locator("#cs-wireframes figure > button");
+  const boxes = async (page: Page) => {
+    await expect(images(page)).toHaveCount(3);
+    return Promise.all([0, 1, 2].map((i) => boxOf(images(page).nth(i))));
+  };
+
+  test("fill the container in one row at one height on a wide screen", async ({ page }) => {
+    await page.goto("/en/work/uyar-global");
+    const [desktop, tablet, mobile] = await boxes(page);
+    expect(Math.abs(tablet.height - desktop.height)).toBeLessThanOrEqual(2);
+    expect(Math.abs(mobile.height - desktop.height)).toBeLessThanOrEqual(2);
+    // the same width as the images of the next section
+    const next = await boxOf(page.locator("#cs-home figure").first());
+    expect(desktop.x).toBeLessThanOrEqual(next.x);
+    expect(mobile.x + mobile.width - desktop.x).toBeGreaterThan(next.width);
+  });
+
+  test("give the desktop its own row on a phone, tablet and phone share the next", async ({ page }) => {
+    await page.setViewportSize(PHONE);
+    await page.goto("/en/work/uyar-global");
+    const [desktop, tablet, mobile] = await boxes(page);
+    expect(tablet.y).toBeGreaterThan(desktop.y + desktop.height);
+    expect(mobile.y).toBeCloseTo(tablet.y, 0);
+    expect(mobile.x + mobile.width).toBeCloseTo(desktop.x + desktop.width, 0);
+  });
+});

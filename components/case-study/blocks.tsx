@@ -264,55 +264,32 @@ interface FlowProps {
   nodes: string[];
   /** a line above the flow that says what it shows */
   label?: string;
-  /** quieter look: plain numbers, and the last node (the result) as a dark chip without one */
+  /** neutral look: the last card (the result) is dark instead of taking the project's colour */
   chips?: boolean;
 }
 
-/**
- * The flow on phones: numbered points on a line, four to a row (three on the narrowest phones), each with its name under it.
- * The line runs on past the end of a full row, so the next row reads as its continuation.
- */
-function FlowSteps({ nodes, chips }: Pick<FlowProps, "nodes" | "chips">) {
-  const last = nodes.length - 1;
-  const point = chips ? "on-surface" : "bg-solid text-on-solid";
-  const end = chips ? "bg-solid text-on-solid ring-1 ring-inset ring-white/15" : "bg-accent text-accent-ink";
-  return (
-    <ol className="grid grid-cols-3 gap-y-5 min-[360px]:grid-cols-4 sm:hidden">
-      {nodes.map((n, i) => (
-        <li key={n} className="flex min-w-0 flex-col gap-2">
-          <span className="flex items-center gap-1.5">
-            <span className={`tabular grid h-7 w-7 shrink-0 place-items-center rounded-full text-xs font-medium ${i === last ? end : point}`}>{i + 1}</span>
-            {i < last && <span aria-hidden className="mr-1.5 h-px flex-1 bg-current/20" />}
-          </span>
-          <span className="pr-1.5 text-xs font-medium leading-snug">{n}</span>
-        </li>
-      ))}
-    </ol>
-  );
-}
+/** Columns the last card takes to close its row of four (literal class names, so Tailwind finds them). */
+const FLOW_END_SPAN = ["sm:col-span-1", "sm:col-span-4", "sm:col-span-3", "sm:col-span-2"] as const;
 
-/** A simple ordered flow: numbered points on a line on phones, a wrapping row of pills joined by arrows from sm up. */
+/** A flow as numbered cards, the same on every screen: two in a row on phones, four from `sm` up.
+    An arrow leads to the next card; the last one is filled and closes the row. */
 function Flow({ nodes, label, chips }: FlowProps) {
   const last = nodes.length - 1;
+  const end = chips ? "bg-solid text-on-solid ring-1 ring-inset ring-white/15" : "bg-accent text-accent-ink";
+  const endSpan = `${nodes.length % 2 ? "col-span-2" : ""} ${FLOW_END_SPAN[nodes.length % 4]}`;
   return (
     <div className="flex flex-col gap-3.5">
       {label && <p className="text-sm text-fog-ink">{label}</p>}
-      <FlowSteps nodes={nodes} chips={chips} />
-      <ol className="hidden flex-wrap items-center gap-2 sm:flex">
+      <ol className="grid grid-cols-2 gap-2 sm:grid-cols-4 sm:gap-3">
         {nodes.map((n, i) => (
-          <li key={n} className="flex items-center gap-2">
-            {chips ? (
-              <span className={`inline-flex min-h-10 items-center gap-2 rounded-full px-4 py-2 text-base font-medium ${i === last ? "bg-solid text-on-solid ring-1 ring-inset ring-white/15" : "on-surface"}`}>
-                {i < last && <span className="tabular text-sm text-fog-ink">{i + 1}</span>}
-                {n}
+          <li key={n} className={`flex min-w-0 flex-col justify-between gap-3 rounded-[14px] p-3 sm:gap-8 sm:rounded-[20px] sm:p-5 ${i === last ? `${end} ${endSpan}` : "on-surface"}`}>
+            <span className="flex items-center justify-between">
+              <span className={`tabular grid h-6 w-6 shrink-0 place-items-center rounded-full text-xs font-medium sm:h-7 sm:w-7 ${i === last ? "bg-current/15" : "bg-solid text-on-solid"}`}>
+                {i + 1}
               </span>
-            ) : (
-              <span className="on-surface inline-flex min-h-11 items-center gap-2.5 rounded-full py-2 pl-2 pr-4 text-base font-medium">
-                <span className={`tabular grid h-7 w-7 shrink-0 place-items-center rounded-full text-xs ${i === last ? "bg-accent text-accent-ink" : "bg-solid text-on-solid"}`}>{i + 1}</span>
-                {n}
-              </span>
-            )}
-            {i < last && <IconArrowRight aria-hidden className="h-4 w-4 shrink-0 text-fog-ink" />}
+              {i < last && <IconArrowRight aria-hidden className="h-4 w-4 shrink-0 text-fog-ink" />}
+            </span>
+            <span className="text-sm font-medium leading-snug sm:text-base">{n}</span>
           </li>
         ))}
       </ol>

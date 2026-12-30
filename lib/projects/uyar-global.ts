@@ -249,14 +249,29 @@ const SECTIONS: Section[] = [
     blocks: [
       {
         kind: "media",
+        layout: "strip",
         items: [
           {
-            src: `${DIR}/wireframes-board.png`,
-            alt: t(
-              "Home page wireframes side by side: desktop at 1440, tablet at 768 and mobile at 390 pixels",
-              "Yan yana ana sayfa wireframe’leri: 1440 masaüstü, 768 tablet ve 390 piksel mobil",
-            ),
-            ratio: "2546 / 1520",
+            src: `${DIR}/wireframe-desktop.png`,
+            alt: t("Home page wireframe on a desktop", "Ana sayfa wireframe’i, masaüstü"),
+            title: t("Desktop · 1440", "Masaüstü · 1440"),
+            ratio: "1260 / 1302",
+            frame: "none",
+            pan: true,
+          },
+          {
+            src: `${DIR}/wireframe-tablet.png`,
+            alt: t("Home page wireframe on a tablet", "Ana sayfa wireframe’i, tablet"),
+            title: t("Tablet · 768", "Tablet · 768"),
+            ratio: "672 / 1302",
+            frame: "none",
+            pan: true,
+          },
+          {
+            src: `${DIR}/wireframe-mobile.png`,
+            alt: t("Home page wireframe on a phone", "Ana sayfa wireframe’i, telefon"),
+            title: t("Mobile · 390", "Mobil · 390"),
+            ratio: "342 / 1302",
             frame: "none",
             pan: true,
           },
