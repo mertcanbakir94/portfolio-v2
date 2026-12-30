@@ -93,9 +93,16 @@ function useOpenCard(items: readonly RoleItem[]): [string | null, (key: string |
   const urlKey = items.some((item) => item.id === param) ? param : firstKey;
   const openKey = choice ? choice.key : urlKey;
 
+  // the first card is open by default: only a card someone asked for moves the page
+  const wasAskedFor = choice !== null || openKey === param;
   useEffect(() => {
-    if (openKey) document.getElementById(roleCardId(openKey))?.scrollIntoView({ block: "nearest" });
-  }, [openKey]);
+    const card = openKey && wasAskedFor ? document.getElementById(roleCardId(openKey)) : null;
+    if (!card) return;
+    // The card above may have just closed and pulled this one up. "nearest" leaves a card that is taller than
+    // the screen where it is, so a top that went under the bar is brought back explicitly.
+    const isTopHidden = card.getBoundingClientRect().top < parseFloat(getComputedStyle(card).scrollMarginTop);
+    card.scrollIntoView({ block: isTopHidden ? "start" : "nearest" });
+  }, [openKey, wasAskedFor]);
 
   const open = useCallback((key: string | null): void => {
     const nextParam = key === NEW_ROLE_KEY ? null : key;

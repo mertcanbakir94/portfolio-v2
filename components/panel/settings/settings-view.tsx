@@ -93,7 +93,8 @@ export function SettingsView({ settings, updatedAt, initialTab, limits }: Settin
         description={s.description}
         actions={
           <>
-            <span role="status">
+            {/* no box of its own, so an empty one leaves no gap */}
+            <span role="status" className="contents">
               {isDirty ? (
                 <Badge tone="primary" dot>
                   {t.status.unsaved}

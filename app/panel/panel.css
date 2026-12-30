@@ -355,7 +355,8 @@
   html {
     /* Height of the sticky page header on large screens, and where other sticky parts and scroll targets stop under it. */
     --panel-header-h: 0px;
-    --panel-sticky-top: 1.5rem;
+    /* 3.5rem: the bar with the menu button, which stays on top on small screens */
+    --panel-sticky-top: calc(3.5rem + 1rem);
     /* No rubber-band bounce: it moved the fixed sidebar and the sticky header with the page. */
     overscroll-behavior-y: none;
     font-family: var(--font-sans);

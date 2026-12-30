@@ -45,20 +45,23 @@ export function RoleCard({ id, stored, isOpen, isDirty, onToggle, handle, menu, 
       <div className="flex items-center gap-2 p-4">
         {handle}
         <div className="relative flex min-w-0 flex-1 flex-wrap items-center gap-x-3 gap-y-2">
-          <div className="min-w-0 flex-1 basis-48">
+          <div className="min-w-0 flex-1 sm:basis-48">
             <h2 className="text-label-md text-text-strong-950">
               <button id={buttonId} type="button" aria-expanded={isOpen} aria-controls={panelId} onClick={onToggle} className="max-w-full rounded-4 text-left after:absolute after:inset-0">
                 {title}
               </button>
             </h2>
-            <p className="truncate text-paragraph-sm text-text-sub-600">{details}</p>
+            <p className="text-paragraph-sm text-text-sub-600 sm:truncate">{details}</p>
           </div>
-          {isDirty ? (
-            <Badge tone="warning" dot>
-              {s.unsaved}
-            </Badge>
-          ) : null}
-          {stored ? <LocaleBadges complete={localeCompleteness([stored.title, stored.summary])} labels={{ complete: t.status.complete, missing: t.status.missing }} /> : null}
+          {/* on phones the badges take a row of their own, so the menu and the arrow stay beside the title */}
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-2 max-sm:order-last max-sm:basis-full">
+            {isDirty ? (
+              <Badge tone="warning" dot>
+                {s.unsaved}
+              </Badge>
+            ) : null}
+            {stored ? <LocaleBadges complete={localeCompleteness([stored.title, stored.summary])} labels={{ complete: t.status.complete, missing: t.status.missing }} /> : null}
+          </div>
           {menu}
           <Icon icon={isOpen ? faChevronUp : faChevronDown} className="text-icon-sub-600" />
         </div>

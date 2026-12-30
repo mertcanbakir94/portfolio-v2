@@ -108,6 +108,8 @@ describe("withField and withImage", () => {
     const size = { width: 1920, height: 1080 };
     expect(withImage({ ratio: "1", fit: "contain" }, "/new.png", size)).toEqual({ ratio: "1", fit: "contain", src: "/new.png" });
     expect(withImage({ ratio: "1", fit: "natural" }, "/new.png", size)).toEqual({ ratio: "1920 / 1080", fit: "natural", src: "/new.png" });
+    expect(withImage({ ratio: "1", frame: "stage" }, "/new.png", size)).toEqual({ ratio: "1920 / 1080", frame: "stage", src: "/new.png" });
+    expect(withImage({ ratio: "1", frame: "browser" }, "/new.png", size)).toEqual({ ratio: "1", frame: "browser", src: "/new.png" });
     expect(withImage({ ratio: "1", fit: "natural" }, "/new.png")).toEqual({ ratio: "1", fit: "natural", src: "/new.png" });
   });
 });

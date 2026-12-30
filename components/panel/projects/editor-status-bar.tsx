@@ -51,7 +51,8 @@ export function EditorStatusBar({ projectTitle, tabLabel, status, isDirty, lastS
         </Badge>
       </div>
       <div className="flex flex-wrap items-center gap-3">
-        <span role="status">
+        {/* no box of its own, so an empty one leaves no gap */}
+        <span role="status" className="contents">
           {isDirty ? (
             <Badge tone="warning" dot>
               {t.status.unsaved}
