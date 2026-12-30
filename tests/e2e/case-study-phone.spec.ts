@@ -9,8 +9,8 @@ const CASES = [
   { path: "/en/work/caregarden", section: "#cs-panel", desktop: "The dashboard in a desktop browser", mobile: "The dashboard on a phone", flow: "#cs-fast" },
 ] as const;
 
-/** The stage a picture stands on: the figure's own ground. */
-const stage = (page: Page, section: string, picture: Locator): Locator => page.locator(`${section} figure`).filter({ has: picture });
+/** The figure a picture sits in. */
+const figure = (page: Page, section: string, picture: Locator): Locator => page.locator(`${section} figure`).filter({ has: picture });
 
 async function boxOf(target: Locator) {
   const box = await target.boundingBox();
@@ -20,37 +20,37 @@ async function boxOf(target: Locator) {
 
 for (const c of CASES) {
   test.describe(c.path, () => {
-    const stages = (page: Page) => ({
-      desktop: stage(page, c.section, page.getByRole("button", { name: c.desktop })),
-      mobile: stage(page, c.section, page.getByRole("img", { name: c.mobile })),
+    const figures = (page: Page) => ({
+      desktop: figure(page, c.section, page.getByRole("button", { name: c.desktop })),
+      mobile: figure(page, c.section, page.getByRole("img", { name: c.mobile })),
     });
 
     test("stacks the desktop window and its phone version on a phone", async ({ page }) => {
       await page.setViewportSize(PHONE);
       await page.goto(c.path);
-      const { desktop, mobile } = stages(page);
+      const { desktop, mobile } = figures(page);
       const [top, bottom] = [await boxOf(desktop), await boxOf(mobile)];
       expect(bottom.y).toBeGreaterThanOrEqual(top.y + top.height);
       expect(bottom.width).toBeCloseTo(top.width, 0);
       expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
     });
 
-    test("sets them side by side on a wide screen, equally tall", async ({ page }) => {
+    test("sets them side by side on a wide screen, on one line", async ({ page }) => {
       await page.goto(c.path);
-      const { desktop, mobile } = stages(page);
+      const { desktop, mobile } = figures(page);
       const [left, right] = [await boxOf(desktop), await boxOf(mobile)];
       expect(right.x).toBeGreaterThanOrEqual(left.x + left.width);
       expect(left.width).toBeGreaterThan(right.width * 1.5);
-      expect(right.height).toBeCloseTo(left.height, 0);
+      expect(right.y + right.height / 2).toBeCloseTo(left.y + left.height / 2, 0);
     });
 
-    test("wraps the flow instead of listing one step per row on a phone", async ({ page }) => {
+    test("sets the flow as two rows of steps on a phone", async ({ page }) => {
       await page.setViewportSize(PHONE);
       await page.goto(c.path);
-      const steps = page.locator(`${c.flow} ol > li`);
+      const steps = page.locator(`${c.flow} ol > li:visible`);
       await expect(steps).toHaveCount(7);
       const rows = new Set(await steps.evaluateAll((items) => items.map((item) => Math.round(item.getBoundingClientRect().top))));
-      expect(rows.size).toBeLessThanOrEqual(5);
+      expect(rows.size).toBe(2);
     });
   });
 }
