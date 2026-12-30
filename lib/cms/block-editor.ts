@@ -145,10 +145,12 @@ export function withField(record: Plain, key: string, value: unknown): Plain {
 /**
  * Picking a new image: the zoomed file follows it, so the viewer never opens the old picture, a clip
  * of the old picture (`video`, `phone`, `cues`) goes with it, and an
- * image shown at its own proportions (`fit: "natural"`) takes the new file's ratio when its size is known.
+ * image shown at its own proportions (`fit: "natural"`, or standing on a stage) takes the new file's ratio when
+ * its size is known, so the new picture is not cropped to the shape of the old one.
  */
 export function withImage(record: Plain, src: string | undefined, size: { width?: number; height?: number } = {}): Plain {
-  const sized = record.fit === "natural" && size.width && size.height ? { ...record, ratio: `${size.width} / ${size.height}` } : record;
+  const keepsOwnShape = record.fit === "natural" || record.frame === "stage";
+  const sized = keepsOwnShape && size.width && size.height ? { ...record, ratio: `${size.width} / ${size.height}` } : record;
   const next = withField(["video", "phone", "cues"].reduce((rest, key) => withField(rest, key, undefined), sized), IMAGE_KEY, src);
   return "full" in record ? withField(next, "full", src) : next;
 }

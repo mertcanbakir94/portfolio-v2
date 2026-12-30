@@ -147,8 +147,8 @@ function ProjectLinks({ role, errors, onChange, projects }: FieldsProps & { proj
   if (entries.length === 0) return null;
   return (
     <fieldset className="flex flex-col gap-3">
-      <legend className="text-label-sm text-text-strong-950">{s.fields.links}</legend>
-      <p className="-mt-1 text-paragraph-xs text-text-sub-600">{s.fields.linksHint}</p>
+      <legend className="mb-1 text-label-sm text-text-strong-950">{s.fields.links}</legend>
+      <p className="text-paragraph-xs text-text-sub-600">{s.fields.linksHint}</p>
       <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
         {entries.map((entry) => (
           <TextField

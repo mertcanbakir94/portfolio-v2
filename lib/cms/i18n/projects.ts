@@ -106,7 +106,6 @@ export interface ProjectsStrings {
     case: {
       sections: string;
       count: string;
-      countLayout: string;
       add: string;
       open: string;
       hidden: string;
@@ -321,7 +320,6 @@ export const PROJECTS: Strings<ProjectsStrings> = {
       case: {
         sections: "Bölümler",
         count: "{count} bölüm",
-        countLayout: "{count} bölüm · {layout} düzeni",
         add: "Bölüm ekle",
         open: "{number}. bölüm: {name}",
         hidden: "Sitede gizli",
@@ -545,7 +543,6 @@ export const PROJECTS: Strings<ProjectsStrings> = {
       case: {
         sections: "Sections",
         count: "{count} sections",
-        countLayout: "{count} sections · {layout} layout",
         add: "Add section",
         open: "Section {number}: {name}",
         hidden: "Hidden on the site",

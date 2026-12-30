@@ -53,8 +53,6 @@ export interface SectionListProps {
   /** One stable key per section, in the same order. */
   keys: string[];
   selectedIndex: number;
-  /** Name of the page layout ("bands"), when the project sets one. */
-  layout?: string;
   sectionTypes: SectionTypeOption[];
   typeTitle: (type: SectionType) => Localized;
   onSelect: (index: number) => void;
@@ -63,7 +61,7 @@ export interface SectionListProps {
 }
 
 /** The ordered sections of the case study: drag to reorder, click to edit. */
-export function SectionList({ sections, keys, selectedIndex, layout, sectionTypes, typeTitle, onSelect, onReorder, onAdd }: SectionListProps) {
+export function SectionList({ sections, keys, selectedIndex, sectionTypes, typeTitle, onSelect, onReorder, onAdd }: SectionListProps) {
   const { lang } = usePanel();
   const c = PROJECTS[lang].editor.case;
   const templates = useMemo(() => templateOptions(sectionTypes), [sectionTypes]);
@@ -71,7 +69,7 @@ export function SectionList({ sections, keys, selectedIndex, layout, sectionType
     () => new Set(templates.filter((option) => { const template = templateById(option.id); return template ? isTemplateUsed(template, sections) : false; }).map((option) => option.id)),
     [templates, sections],
   );
-  const summary = layout ? fill(c.countLayout, { count: sections.length, layout }) : fill(c.count, { count: sections.length });
+  const summary = fill(c.count, { count: sections.length });
 
   return (
     <div className="flex min-w-0 flex-col gap-3">

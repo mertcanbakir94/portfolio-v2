@@ -111,7 +111,6 @@ export function CaseTab({ sections, layout, selectedIndex, options, media, error
         sections={sections}
         keys={keys}
         selectedIndex={selectedIndex}
-        layout={layout}
         sectionTypes={options.sectionTypes}
         typeTitle={typeTitle}
         onSelect={select}

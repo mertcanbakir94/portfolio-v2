@@ -16,7 +16,7 @@ export const TEMPLATE_DESCRIPTIONS: Readonly<Record<TemplateId, Localized>> = {
   journey: { tr: "Aşama aşama yolculuk ve duygu durumu", en: "The journey stage by stage, with how it feels" },
   process: { tr: "Numaralı süreç adımları", en: "Numbered process steps" },
   ia: { tr: "Sayfa ve menü yapısını gösteren sütunlar", en: "Columns that show the pages and menus" },
-  flows: { tr: "Adımları oklarla bağlayan akış", en: "A flow with arrows between the steps" },
+  flows: { tr: "Adımları numaralı kartlarla gösteren akış", en: "A flow told in numbered cards" },
   wireframes: { tr: "Düşük çözünürlüklü ekran taslakları", en: "Low-fidelity screen sketches" },
   exploration: { tr: "Denenen seçenekler, yan yana", en: "The options you tried, side by side" },
   testing: { tr: "Test sonuçları ve gözlemler", en: "Test results and observations" },
