@@ -21,6 +21,20 @@ test.beforeEach(async ({ page }) => {
   await signIn(page);
 });
 
+test("the editor shows only the open section, also after the ones with career lists", async ({ page }) => {
+  await visit(page, `${PANEL}/home`);
+  const cards = page.locator("#home-form h2");
+  const open = async (name: string, titles: string[]): Promise<void> => {
+    await rows(page).filter({ hasText: name }).click();
+    await expect(cards).toHaveText(titles);
+  };
+  await open("Kökler", ["Kökler", "Rakam, kazanımlar, ödüller ve eğitim"]);
+  await open("Deneyim", ["Deneyim"]);
+  await open("Yetenekler", ["Yetenekler", "Yetkinlik grupları ve diller"]);
+  await open("Kökler", ["Kökler", "Rakam, kazanımlar, ödüller ve eğitim"]);
+  await open("Hero", ["Hero"]);
+});
+
 test("a section is dragged to its new place and stays there after saving", async ({ page }) => {
   await visit(page, `${PANEL}/home`);
   await expect(rows(page)).toHaveText(BEFORE); // the order the site has

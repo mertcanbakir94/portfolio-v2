@@ -170,7 +170,7 @@ export function HomeView({ home, updatedAt, sections, activeSection, siteUrl, st
               <StepsCard steps={draft.approachSteps} limit={stepLimit} errors={errors} onChange={(approachSteps) => edit({ ...draft, approachSteps }, "approachSteps")} />
             ) : null}
             {draft.career && (section.id === "roots" || section.id === "caps") ? (
-              <CareerCard key={section.id} part={section.id} career={draft.career} limit={careerLimit} errors={errors} onChange={(career) => edit({ ...draft, career }, "career")} />
+              <CareerCard key={`career-${section.id}`} part={section.id} career={draft.career} limit={careerLimit} errors={errors} onChange={(career) => edit({ ...draft, career }, "career")} />
             ) : null}
           </form>
         </div>
