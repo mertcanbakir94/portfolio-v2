@@ -220,7 +220,7 @@ export function BlockView({ block: b, locale, itemLevel }: BlockProps) {
       return <Gallery items={b.items} layout={b.layout} captions={b.captions} locale={locale} />;
 
     case "image":
-      return <FullImage media={b.media} locale={locale} className="rounded-[18px]" />;
+      return <FullImage media={b.media} locale={locale} className="rounded-shot" />;
 
     case "versions":
       return <Versions items={b.items} boxed={b.boxed} locale={locale} />;
@@ -268,64 +268,31 @@ interface FlowProps {
   chips?: boolean;
 }
 
-/** A simple ordered flow: a stepper with a rail on phones, a wrapping row with arrows from sm up. */
+/** A simple ordered flow: a wrapping row of steps joined by arrows, set tighter on phones. */
 function Flow({ nodes, label, chips }: FlowProps) {
   const last = nodes.length - 1;
   return (
     <div className="flex flex-col gap-3.5">
       {label && <p className="text-sm text-fog-ink">{label}</p>}
-      <FlowRail nodes={nodes} chips={chips} />
-      <ol className="hidden flex-wrap items-center gap-2 sm:flex">
+      <ol className="flex flex-wrap items-center gap-x-1.5 gap-y-2 sm:gap-x-2">
         {nodes.map((n, i) => (
-          <li key={n} className="flex items-center gap-2">
+          <li key={n} className="flex items-center gap-1.5 sm:gap-2">
             {chips ? (
-              <span className={`inline-flex min-h-10 items-center gap-2 rounded-full px-4 py-2 text-[0.9375rem] font-medium ${i === last ? "bg-solid text-on-solid ring-1 ring-inset ring-white/15" : "on-surface"}`}>
-                {i < last && <span className="tabular text-[0.8125rem] text-fog-ink">{i + 1}</span>}
+              <span className={`inline-flex min-h-9 items-center gap-2 rounded-full px-3.5 py-1.5 text-sm sm:min-h-10 sm:px-4 sm:py-2 sm:text-base font-medium ${i === last ? "bg-solid text-on-solid ring-1 ring-inset ring-white/15" : "on-surface"}`}>
+                {i < last && <span className="tabular text-xs text-fog-ink sm:text-sm">{i + 1}</span>}
                 {n}
               </span>
             ) : (
-              <span className="on-surface inline-flex min-h-11 items-center gap-2.5 rounded-full py-2 pl-2 pr-4 text-[0.9375rem] font-medium">
-                <span className={`grid h-7 w-7 shrink-0 place-items-center rounded-full text-xs tabular ${i === last ? "bg-accent text-accent-ink" : "bg-solid text-on-solid"}`}>{i + 1}</span>
+              <span className="on-surface inline-flex min-h-9 items-center gap-2 rounded-full py-1.5 pl-1.5 pr-3.5 text-sm sm:min-h-11 sm:gap-2.5 sm:py-2 sm:pl-2 sm:pr-4 sm:text-base font-medium">
+                <span className={`grid h-6 w-6 shrink-0 place-items-center rounded-full text-xs sm:h-7 sm:w-7 tabular ${i === last ? "bg-accent text-accent-ink" : "bg-solid text-on-solid"}`}>{i + 1}</span>
                 {n}
               </span>
             )}
-            {i < last && <IconArrowRight aria-hidden className="h-4 w-4 shrink-0 text-fog-ink" />}
+            {i < last && <IconArrowRight aria-hidden className="h-3.5 w-3.5 shrink-0 text-fog-ink sm:h-4 sm:w-4" />}
           </li>
         ))}
       </ol>
     </div>
-  );
-}
-
-/** space under a step on the rail, which is also the length of the rail between two badges */
-const RAIL_GAP = "pb-4";
-
-/**
- * The flow on phones: one step per row, each badge joined to the next by a rail, so the order
- * reads top to bottom without arrows. The last node is the result and is set apart.
- */
-function FlowRail({ nodes, chips }: Pick<FlowProps, "nodes" | "chips">) {
-  const last = nodes.length - 1;
-  return (
-    <ol className="flex flex-col sm:hidden">
-      {nodes.map((n, i) => {
-        const isResult = i === last;
-        const badge = isResult ? (chips ? "bg-solid text-on-solid ring-1 ring-inset ring-white/15" : "bg-accent text-accent-ink") : chips ? "on-surface ring-1 ring-inset ring-line-ink" : "bg-solid text-on-solid";
-        return (
-          <li key={n} className="grid grid-cols-[2rem_minmax(0,1fr)] gap-x-3">
-            <span className="flex flex-col items-center">
-              <span className={`grid h-8 w-8 shrink-0 place-items-center rounded-full text-[0.8125rem] font-medium tabular ${badge}`}>
-                {chips && isResult ? <IconArrowRight aria-hidden className="h-3.5 w-3.5" /> : i + 1}
-              </span>
-              {!isResult && <span aria-hidden className="w-px flex-1 bg-current opacity-20" />}
-            </span>
-            <span className={isResult ? "" : RAIL_GAP}>
-              <span className={`flex min-h-8 items-center text-[0.9375rem] leading-snug ${isResult ? "font-semibold" : "font-medium"}`}>{n}</span>
-            </span>
-          </li>
-        );
-      })}
-    </ol>
   );
 }
 

@@ -78,6 +78,7 @@
   /* ---- Rhythm / shape ---- */
   --spacing-section: clamp(4.5rem, 3rem + 6vw, 9rem);
   --radius-pill: 999px;
+  --radius-shot: 10px;         /* a screenshot or picture: small on phones, where a large corner cuts into it; 18px from 640px (below) */
 }
 
 /* ---- Themed colours: dark ----
@@ -101,6 +102,10 @@
   --color-on-solid: var(--color-ink);
   --color-danger: #ff8f78;
   --color-device: #4a4a4a;
+}
+
+@media (min-width: 40rem) {
+  :root { --radius-shot: 18px; }
 }
 
 /* While the theme changes nothing eases by itself; the page fades as one (lib/theme.ts). */

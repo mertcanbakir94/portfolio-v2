@@ -52,9 +52,10 @@ export type Chapter = (typeof CHAPTERS)[number];
 /**
  * `phone` sits on a white card; `device` is the bare phone, for coloured bands;
  * `mockup` is a finished device render (the phone is part of the image), shown whole
- * at phone width with no frame drawn around it.
+ * at phone width with no frame drawn around it; `stage` stands a browser window or a phone that
+ * is part of the image on a ground of its own, so its edges show on any band.
  */
-export type MediaFrame = "none" | "browser" | "phone" | "device" | "mockup";
+export type MediaFrame = "none" | "browser" | "phone" | "device" | "mockup" | "stage";
 
 export interface Annotation {
   /** position of the numbered marker, in % of the image */

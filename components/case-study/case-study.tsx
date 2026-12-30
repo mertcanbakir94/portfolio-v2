@@ -76,7 +76,7 @@ function ChaptersCaseStudy({ project: p, locale, headingLevel, variant, stickTop
             size="hero"
             priority={page}
             showTitle={false}
-            className="aspect-[4/3] w-full rounded-[22px] md:aspect-[16/7]"
+            className="aspect-[4/3] w-full rounded-shot sm:rounded-[22px] md:aspect-[16/7]"
           />
         </div>
 
@@ -225,7 +225,7 @@ const anchorOf = (s: Section) => (s.id ? `cs-${s.id}` : sectionId(s.type));
 function ImageStack({ sections, locale }: { sections: Section[]; locale: Locale }) {
   return (
     <div className="frame mt-10 sm:mt-14">
-      <div className="overflow-clip rounded-[22px]">
+      <div className="overflow-clip rounded-shot sm:rounded-[22px]">
         {sections.map((s) => {
           const image = soleImage(s);
           return (

@@ -56,6 +56,8 @@ const MOCKUP_MAX_W_PX = "280px";
 const PAN_MIN_W = "min-w-[880px]";
 /** A panning image never renders below PAN_MIN_W, so phones must not be served a phone-width file. */
 const PAN_SIZES = "(min-width: 1280px) 1200px, max(100vw, 880px)";
+/** Widest a phone is drawn on a stage: on phones it stays smaller than the screen it is seen on. */
+const STAGE_PHONE_MAX_W = "max-w-[210px] sm:max-w-[260px]";
 /** An image shown whole keeps a margin, so it never touches the edge of its box. */
 const CONTAIN = "object-contain p-[7%]";
 
@@ -66,7 +68,7 @@ export function MediaFigure({ media: m, locale, sizes, captionAbove = false }: F
   const notes = m.annotations ?? [];
   const isMockup = frame === "mockup";
   // a device render brings its own ground (the colour of the band it was exported on), so nothing is drawn behind it
-  const ground = isMockup ? "transparent" : (m.field ?? "var(--color-paper-2)");
+  const ground = isMockup || frame === "stage" ? "transparent" : (m.field ?? "var(--color-paper-2)");
   const narrow = frame === "device" ? `mx-auto w-full ${DEVICE_MAX_W}` : isMockup ? `mx-auto w-full ${MOCKUP_MAX_W}` : "";
   // column-reverse keeps the image first in the markup while the caption shows above it; in a row of figures
   // the images then line up along the bottom and each caption starts at the top of its column
@@ -92,9 +94,15 @@ export function MediaFigure({ media: m, locale, sizes, captionAbove = false }: F
     </div>
   );
 
+  const panZoom = m.pan && m.src && (
+    <PanZoom src={m.src} alt={m.alt[locale]} ratio={m.ratio} compact={ratioOf(m.ratio) <= PAN_CROP_ABOVE} labels={{ ...getDict(locale).cs.explore, close: getDict(locale).sheet.close }}>
+      <PanPreview media={m} locale={locale} ground={ground} />
+    </PanZoom>
+  );
+
   return (
     // min-w-0: inside a grid, a panning image must scroll in its own box instead of widening the column
-    <figure className={`flex min-w-0 ${flow} ${narrow}`}>
+    <figure className={`flex min-w-0 ${flow} ${narrow} ${frame === "stage" ? "h-full" : ""}`}>
       {isMockup &&
         (m.full ? (
           <Zoomable full={m.full} alt={m.alt[locale]} label={getDict(locale).cs.zoom} closeLabel={getDict(locale).sheet.close}>
@@ -108,13 +116,13 @@ export function MediaFigure({ media: m, locale, sizes, captionAbove = false }: F
           canvas
         ))}
       {frame === "browser" && (
-        <div className="overflow-hidden rounded-[18px] bg-surface p-1.5 shadow-[0_1px_0_rgba(10,10,10,0.04)]">
+        <div className="overflow-hidden rounded-shot bg-surface p-1.5 shadow-[0_1px_0_rgba(10,10,10,0.04)]">
           <div className="flex items-center gap-1.5 px-2.5 pb-2 pt-1" aria-hidden>
             <span className="h-2 w-2 rounded-full bg-fg/15" />
             <span className="h-2 w-2 rounded-full bg-fg/15" />
             <span className="h-2 w-2 rounded-full bg-fg/15" />
           </div>
-          <div className="overflow-hidden rounded-[12px]">{canvas}</div>
+          <div className="overflow-hidden rounded-md sm:rounded-[12px]">{canvas}</div>
         </div>
       )}
       {frame === "phone" && (
@@ -124,15 +132,12 @@ export function MediaFigure({ media: m, locale, sizes, captionAbove = false }: F
       )}
       {/* dark bands lighten the bezel through --device-ring so the phone keeps an edge */}
       {frame === "device" && <div className="overflow-hidden rounded-[28px] ring-[6px] ring-[color:var(--device-ring,var(--color-device))]">{canvas}</div>}
-      {frame === "none" && !m.pan && <div className="overflow-hidden rounded-[18px]">{canvas}</div>}
-      {frame === "none" && m.pan && m.src && (
-        <PanZoom src={m.src} alt={m.alt[locale]} ratio={m.ratio} compact={ratioOf(m.ratio) <= PAN_CROP_ABOVE} labels={{ ...getDict(locale).cs.explore, close: getDict(locale).sheet.close }}>
-          <PanPreview media={m} locale={locale} ground={ground} />
-        </PanZoom>
-      )}
+      {frame === "none" && !m.pan && <div className="overflow-hidden rounded-shot">{canvas}</div>}
+      {frame === "none" && panZoom}
+      {frame === "stage" && <Stage portrait={isPortrait(m.ratio)}>{panZoom || canvas}</Stage>}
       {frame === "none" && m.pan && !m.src && (
         // focusable so the image can be scrolled with the keyboard
-        <SwipeScroller role="group" aria-label={getDict(locale).cs.scrollImage} focusable className="no-bar overflow-x-auto overflow-y-hidden rounded-[18px]">
+        <SwipeScroller role="group" aria-label={getDict(locale).cs.scrollImage} focusable className="no-bar overflow-x-auto overflow-y-hidden rounded-shot">
           <div className={PAN_MIN_W}>{canvas}</div>
         </SwipeScroller>
       )}
@@ -157,6 +162,19 @@ export function MediaFigure({ media: m, locale, sizes, captionAbove = false }: F
         </figcaption>
       )}
     </figure>
+  );
+}
+
+/**
+ * The ground a browser window or a phone stands on, with room around it, so its edges read on any band.
+ * Stages that share a row are equally tall. The window's own corners are small: they only round off the
+ * drawn window, whose controls sit close to them.
+ */
+function Stage({ portrait, children }: { portrait: boolean; children: ReactNode }) {
+  return (
+    <div className={`on-surface grid flex-1 place-items-center rounded-[20px] [--radius-shot:6px] sm:[--radius-shot:16px] ${portrait ? "px-4 py-6 sm:p-8" : "p-3 sm:p-6 lg:p-8"}`}>
+      <div className={`w-full ${portrait ? STAGE_PHONE_MAX_W : ""}`}>{children}</div>
+    </div>
   );
 }
 
@@ -191,6 +209,8 @@ function ratioOf(ratio: string): number {
   const [w, h] = ratio.split("/").map((part) => Number.parseFloat(part));
   return w > 0 && h > 0 ? w / h : 16 / 9;
 }
+
+const isPortrait = (ratio: string): boolean => ratioOf(ratio) < 1;
 
 /**
  * The preview of an image opened in the pan & zoom viewer. A very wide canvas would be a thin strip on a
@@ -248,6 +268,12 @@ function Placeholder({ label, ratio, slot }: { label: string; ratio: string; slo
   );
 }
 
+/** Stages that end in a desktop window and its phone version: those two share a row, the window in the wider column, and any before them take a row each. */
+function endsInWindowAndPhone(items: Media[]): boolean {
+  const [desktop, mobile] = items.slice(-2);
+  return Boolean(mobile) && items.every((m) => m.frame === "stage") && !isPortrait(desktop.ratio) && isPortrait(mobile.ratio);
+}
+
 interface GalleryProps {
   items: Media[];
   layout?: MediaLayout;
@@ -288,12 +314,13 @@ export function Gallery({ items, layout = "full", locale, captions }: GalleryPro
     );
   }
 
-  const cols = row ? row.grid : layout === "two" ? "sm:grid-cols-2" : "";
+  const paired = layout === "two" && endsInWindowAndPhone(shown);
+  const cols = row ? row.grid : paired ? "sm:grid-cols-[2fr_1fr]" : layout === "two" ? "sm:grid-cols-2" : "";
   return (
     <div className={`grid gap-[var(--gutter)] ${cols}`}>
       {shown.map((m, i) => (
         // min-w-0: a panning image must scroll in its own box instead of widening the column
-        <Reveal key={m.src ?? m.slot ?? `${i}`} delay={i * ITEM_STAGGER} y={ITEM_RISE} className="min-w-0">
+        <Reveal key={m.src ?? m.slot ?? `${i}`} delay={i * ITEM_STAGGER} y={ITEM_RISE} className={`min-w-0 ${paired && i < shown.length - 2 ? "sm:col-span-full" : ""}`}>
           <MediaFigure media={m} locale={locale} sizes={SIZES[layout]} captionAbove={captionAbove} />
         </Reveal>
       ))}

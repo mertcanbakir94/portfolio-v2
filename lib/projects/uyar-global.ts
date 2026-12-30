@@ -251,12 +251,12 @@ const SECTIONS: Section[] = [
         kind: "media",
         items: [
           {
-            src: `${DIR}/wireframes.png`,
+            src: `${DIR}/wireframes-board.png`,
             alt: t(
               "Home page wireframes side by side: desktop at 1440, tablet at 768 and mobile at 390 pixels",
               "Yan yana ana sayfa wireframe’leri: 1440 masaüstü, 768 tablet ve 390 piksel mobil",
             ),
-            ratio: "2402 / 1384",
+            ratio: "2546 / 1520",
             frame: "none",
             pan: true,
           },
@@ -278,20 +278,27 @@ const SECTIONS: Section[] = [
     blocks: [
       {
         kind: "media",
+        layout: "two",
         items: [
           {
             src: `${DIR}/home-desktop.jpg`,
             alt: t("The home page in a desktop browser, with the three product group cards", "Masaüstü tarayıcıda ana sayfa ve üç ürün grubu kartı"),
             ratio: "1200 / 923",
-            frame: "none",
+            frame: "stage",
             pan: true,
           },
           {
-            src: `${DIR}/home-products.jpg`,
-            alt: t("The products page in a desktop browser and on a phone", "Masaüstü tarayıcıda ve telefonda ürünler sayfası"),
-            ratio: "1200 / 628",
-            frame: "none",
+            src: `${DIR}/products-desktop.jpg`,
+            alt: t("The products page in a desktop browser", "Masaüstü tarayıcıda ürünler sayfası"),
+            ratio: "1582 / 1256",
+            frame: "stage",
             pan: true,
+          },
+          {
+            src: `${DIR}/products-phone.webp`,
+            alt: t("The products page on a phone", "Telefonda ürünler sayfası"),
+            ratio: "536 / 1084",
+            frame: "stage",
           },
         ],
       },

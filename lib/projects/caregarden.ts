@@ -23,8 +23,6 @@ const PRIMARY = "#6172F3";
 const SECONDARY = "#15B79E";
 const PRIMARY_SOFT = "#E0EAFF";
 const INK = "#121926";
-/** The page colour of the site (--color-paper), for images that sit straight on a paper band. */
-const PAPER = "#f5f5f5";
 
 const BETUL_PORTRAIT: Media = { src: `${DIR}/portrait-betul.jpg`, alt: t("Portrait of a woman in a white shirt", "Beyaz gömlekli bir kadının portresi"), ratio: PORTRAIT_RATIO };
 const SERKAN_PORTRAIT: Media = { src: `${DIR}/portrait-serkan.jpg`, alt: t("Portrait of a bearded man in a white shirt", "Beyaz gömlekli, sakallı bir adamın portresi"), ratio: PORTRAIT_RATIO };
@@ -382,20 +380,27 @@ const SECTIONS: Section[] = [
     blocks: [
       {
         kind: "media",
+        layout: "two",
         items: [
           {
             src: `${DIR}/panel-calendar.png`,
             alt: t("The panel’s calendar in a desktop browser, with the team filter on the left", "Masaüstü tarayıcıda panelin takvimi, solda ekip filtresi"),
             ratio: "1200 / 923",
-            frame: "none",
+            frame: "stage",
             pan: true,
           },
           {
-            src: `${DIR}/panel-dashboard.png`,
-            alt: t("The dashboard in a desktop browser and on a phone", "Masaüstü tarayıcıda ve telefonda gösterge paneli"),
-            ratio: "1200 / 628",
-            frame: "none",
+            src: `${DIR}/dashboard-desktop.png`,
+            alt: t("The dashboard in a desktop browser", "Masaüstü tarayıcıda gösterge paneli"),
+            ratio: "1582 / 1256",
+            frame: "stage",
             pan: true,
+          },
+          {
+            src: `${DIR}/dashboard-phone.webp`,
+            alt: t("The dashboard on a phone", "Telefonda gösterge paneli"),
+            ratio: "536 / 1084",
+            frame: "stage",
           },
         ],
       },
@@ -420,8 +425,8 @@ const SECTIONS: Section[] = [
             alt: t("The fast appointment page on a laptop and on a phone", "Dizüstü bilgisayarda ve telefonda hızlı randevu sayfası"),
             ratio: "2400 / 1407",
             frame: "none",
-            // the file has a transparent ground: the box behind it takes the band's own colour, so no rectangle shows
-            field: PAPER,
+            // the file has a transparent ground: nothing is drawn behind it, so no box shows in either theme
+            field: "transparent",
           },
         ],
       },
