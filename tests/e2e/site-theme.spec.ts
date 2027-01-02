@@ -68,17 +68,16 @@ test.describe("the theme switch", () => {
     await expect(toggle).toBeInViewport({ ratio: 1 });
   });
 
-  test("follows the device until the visitor chooses", async ({ page }) => {
+  test("starts light whatever the device is set to, until the visitor chooses", async ({ page }) => {
     await page.emulateMedia({ colorScheme: "dark" });
-    await page.goto("/tr");
-    await expect(html(page)).toHaveAttribute("data-theme", "dark");
-    // the button knows the theme once the page has hydrated: from then on the device is followed
-    await expect(barToggle(page)).toHaveAttribute("aria-pressed", "true");
-    await page.emulateMedia({ colorScheme: "light" });
-    await expect(html(page)).toHaveAttribute("data-theme", "light");
+    for (const path of ["/tr", "/en/work/tovivu"]) {
+      await page.goto(path);
+      await expect(html(page)).toHaveAttribute("data-theme", "light");
+    }
     await barToggle(page).click();
-    await page.emulateMedia({ colorScheme: "dark" });
+    await expect(html(page)).toHaveAttribute("data-theme", "dark");
     await page.emulateMedia({ colorScheme: "light" });
+    await page.reload();
     await expect(html(page)).toHaveAttribute("data-theme", "dark");
   });
 
@@ -92,7 +91,9 @@ test.describe("the theme switch", () => {
 });
 
 test.describe("the dark theme", () => {
-  test.use({ colorScheme: "dark" });
+  test.beforeEach(async ({ page }) => {
+    await page.addInitScript(() => localStorage.setItem("theme", "dark"));
+  });
 
   for (const path of ["/tr", "/tr/work/tovivu", "/tr/work/uyar-global", "/tr/yok"]) {
     for (const size of ["desktop", "phone"] as const) {

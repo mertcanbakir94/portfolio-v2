@@ -319,10 +319,9 @@ test.describe("case-study locks", () => {
     await expect(guest.getByText(CASE_STUDY_ONLY)).toHaveCount(0);
 
     // the dialog and its error read in the dark theme too
-    await guest.emulateMedia({ colorScheme: "dark" });
-    await expect(guest.locator("html")).toHaveAttribute("data-theme", "dark");
+    await guest.locator("html").evaluate((html) => html.setAttribute("data-theme", "dark"));
     expect((await new AxeBuilder({ page: guest }).include("dialog[open]").withRules(["color-contrast"]).analyze()).violations).toEqual([]);
-    await guest.emulateMedia({ colorScheme: "light" });
+    await guest.locator("html").evaluate((html) => html.setAttribute("data-theme", "light"));
 
     // Escape closes the dialog and gives the focus back to the card
     await guest.keyboard.press("Escape");
