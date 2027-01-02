@@ -9,6 +9,7 @@ import {
 } from "react";
 import { motion, useMotionValue, useScroll, useTransform } from "motion/react";
 import { useReducedMotion } from "@/lib/use-reduced-motion";
+import { opticalMargin } from "@/lib/optical-margin";
 import { sectionHref, socialsOf } from "@/lib/site";
 import type { Locale } from "@/lib/i18n/config";
 import { useSiteContent, useSiteDict } from "@/components/providers/site-content";
@@ -54,11 +55,12 @@ function docCentre(el: HTMLElement): number {
 interface ExitProps {
   as?: "div" | "span";
   className?: string;
+  style?: CSSProperties;
   children: ReactNode;
 }
 
 /** One hero line that fades out as it approaches the navbar (opacity only with reduced motion). */
-function Exit({ as = "div", className, children }: ExitProps) {
+function Exit({ as = "div", className, style, children }: ExitProps) {
   const rm = useReducedMotion();
   const ref = useRef<HTMLElement>(null);
   const range = useRef({ from: 0, to: 1 });
@@ -97,7 +99,7 @@ function Exit({ as = "div", className, children }: ExitProps) {
     return (
       <motion.span
         ref={ref as RefObject<HTMLSpanElement>}
-        style={{ opacity, y }}
+        style={{ ...style, opacity, y }}
         className={className}
       >
         {children}
@@ -107,7 +109,7 @@ function Exit({ as = "div", className, children }: ExitProps) {
   return (
     <motion.div
       ref={ref as RefObject<HTMLDivElement>}
-      style={{ opacity, y }}
+      style={{ ...style, opacity, y }}
       className={className}
     >
       {children}
@@ -245,10 +247,10 @@ export function Hero({ locale }: { locale: Locale }) {
           <span
             className="block text-[clamp(3.6rem,12.2vw,11.5rem)] leading-[0.84] max-sm:text-[19vw] lg:text-[length:min(12.2vw,11.5rem,17svh)]"
           >
-            <Exit as="span" className="block whitespace-nowrap">
+            <Exit as="span" className="block whitespace-nowrap" style={opticalMargin(lineOne)}>
               {letters(lineOne, NAME_START_MS)}
             </Exit>{" "}
-            <Exit as="span" className="block whitespace-nowrap">
+            <Exit as="span" className="block whitespace-nowrap" style={opticalMargin(lineTwo)}>
               {letters(lineTwo, lineTwoStart)}
               <span
                 className="rise inline-block text-accent"
@@ -260,8 +262,8 @@ export function Hero({ locale }: { locale: Locale }) {
           </span>{" "}
           <Exit as="span" className="mt-3 block">
             <span
-              className="rise-y block pl-[0.4vw] text-[clamp(1.6rem,4.4vw,3.6rem)] lg:text-h2 tracking-[-0.02em] text-white/90"
-              style={d(120, "16px")}
+              className="rise-y block text-[clamp(1.6rem,4.4vw,3.6rem)] lg:text-h2 tracking-[-0.02em] text-white/90"
+              style={{ ...d(120, "16px"), ...opticalMargin(site.role[locale]) }}
             >
               {site.role[locale]}
             </span>
