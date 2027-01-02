@@ -7,16 +7,14 @@ import {
   type ReactNode,
   type RefObject,
 } from "react";
-import Image from "next/image";
 import { motion, useMotionValue, useScroll, useTransform } from "motion/react";
-import portrait from "@/assets/portrait.webp";
-import portraitRound from "@/assets/portrait-round.webp";
 import { useReducedMotion } from "@/lib/use-reduced-motion";
 import { sectionHref, socialsOf } from "@/lib/site";
 import type { Locale } from "@/lib/i18n/config";
 import { useSiteContent, useSiteDict } from "@/components/providers/site-content";
 import { Pill } from "@/components/ui/pill";
 import { SocialIcon } from "@/components/ui/social-icon";
+import { HeroPortrait } from "@/components/sections/hero-portrait";
 import { GridLines } from "@/components/ui/grid-lines";
 
 const LETTER_STEP_MS = 32;
@@ -39,9 +37,6 @@ const d = (ms: number, rise?: string): CSSProperties => ({
 const NAV_EDGE_PX = 72; // bottom of the navbar (--header-h; the compact slot ends at ~70px)
 const FADE_ZONE_PX = 240; // a line starts fading this far below the navbar
 const EXIT_LIFT_PX = 40; // extra upward travel while fading
-
-/** Grey until the pointer is over it. */
-const PORTRAIT_CLASS = "rise-y grayscale transition-[filter] duration-300 hover:grayscale-0";
 
 /** Distance of an element's centre from the top of the document, ignoring transforms. */
 function docCentre(el: HTMLElement): number {
@@ -239,33 +234,16 @@ export function Hero({ locale }: { locale: Locale }) {
         </p>
       </Exit>
 
-      <div className="relative flex flex-1 flex-col justify-end pt-16">
-        {/* The portrait: a card on the right from lg, a circle above the name below that. Both files are
-            already at display size (2x), so they skip the resizing loader. They stay lazy on purpose: a
-            browser does not fetch a lazy image that is not displayed, so each screen loads only its own. */}
-        <Exit className="absolute bottom-0 right-0 hidden w-[clamp(200px,20vw,300px)] lg:block">
-          <Image
-            src={portrait}
-            alt={site.name}
-            unoptimized
-            className={`${PORTRAIT_CLASS} h-auto w-full rounded-[var(--radius-panel)]`}
-            style={d(120, "16px")}
-          />
-        </Exit>
-        <Exit className="mb-6 w-fit sm:mb-8 lg:hidden">
-          <Image
-            src={portraitRound}
-            alt={site.name}
-            unoptimized
-            className={`${PORTRAIT_CLASS} h-24 w-24 rounded-full sm:h-32 sm:w-32`}
-            style={d(120, "16px")}
-          />
+      <div className="relative flex flex-1 flex-col justify-end pt-16 lg:pt-6">
+        <Exit className="mb-6">
+          <HeroPortrait name={site.name} />
         </Exit>
         {/* One copy of the text: crawlers read "Mert Can Bakır. Senior UX/UI Designer" (the {" "} keep words
             apart across block lines); assistive tech gets the clean label instead of letter-by-letter spans. */}
         <h1 id="hero-title" aria-label={`${site.name}, ${site.role[locale]}`} className="display font-semibold">
+          {/* from lg the height counts too, so the portrait, the name and the buttons share one screen */}
           <span
-            className="block text-[clamp(3.6rem,12.2vw,11.5rem)] leading-[0.84] max-sm:text-[19vw]"
+            className="block text-[clamp(3.6rem,12.2vw,11.5rem)] leading-[0.84] max-sm:text-[19vw] lg:text-[length:min(var(--text-display),13.5svh)]"
           >
             <Exit as="span" className="block whitespace-nowrap">
               {letters(lineOne, NAME_START_MS)}
@@ -282,7 +260,7 @@ export function Hero({ locale }: { locale: Locale }) {
           </span>{" "}
           <Exit as="span" className="mt-3 block">
             <span
-              className="rise-y block pl-[0.4vw] text-[clamp(1.6rem,4.4vw,3.6rem)] tracking-[-0.02em] text-white/90"
+              className="rise-y block pl-[0.4vw] text-[clamp(1.6rem,4.4vw,3.6rem)] lg:text-h2 tracking-[-0.02em] text-white/90"
               style={d(120, "16px")}
             >
               {site.role[locale]}
@@ -291,7 +269,7 @@ export function Hero({ locale }: { locale: Locale }) {
         </h1>
       </div>
 
-      <Exit className="relative mt-10 lg:mt-14">
+      <Exit className="relative mt-10">
         <div
           className="rise-y flex flex-wrap items-end justify-between gap-6"
           style={d(200, "16px")}
