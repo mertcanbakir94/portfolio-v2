@@ -7,7 +7,7 @@ import { SocialIcon, SOCIAL_BRAND } from "@/components/ui/social-icon";
 import { IconArrowUp } from "@/components/ui/icons";
 import { FooterWordmark } from "@/components/layout/footer-wordmark";
 
-const YEAR = 2026;
+const YEAR = 2027;
 
 export async function Footer({ locale }: { locale: Locale }) {
   const [t, { site, order }] = await Promise.all([getSiteDict(locale), getSiteContent()]);

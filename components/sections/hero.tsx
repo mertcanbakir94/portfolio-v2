@@ -9,11 +9,13 @@ import {
 } from "react";
 import { motion, useMotionValue, useScroll, useTransform } from "motion/react";
 import { useReducedMotion } from "@/lib/use-reduced-motion";
+import { opticalMargin } from "@/lib/optical-margin";
 import { sectionHref, socialsOf } from "@/lib/site";
 import type { Locale } from "@/lib/i18n/config";
 import { useSiteContent, useSiteDict } from "@/components/providers/site-content";
 import { Pill } from "@/components/ui/pill";
 import { SocialIcon } from "@/components/ui/social-icon";
+import { HeroPortrait } from "@/components/sections/hero-portrait";
 import { GridLines } from "@/components/ui/grid-lines";
 
 const LETTER_STEP_MS = 32;
@@ -53,11 +55,12 @@ function docCentre(el: HTMLElement): number {
 interface ExitProps {
   as?: "div" | "span";
   className?: string;
+  style?: CSSProperties;
   children: ReactNode;
 }
 
 /** One hero line that fades out as it approaches the navbar (opacity only with reduced motion). */
-function Exit({ as = "div", className, children }: ExitProps) {
+function Exit({ as = "div", className, style, children }: ExitProps) {
   const rm = useReducedMotion();
   const ref = useRef<HTMLElement>(null);
   const range = useRef({ from: 0, to: 1 });
@@ -96,7 +99,7 @@ function Exit({ as = "div", className, children }: ExitProps) {
     return (
       <motion.span
         ref={ref as RefObject<HTMLSpanElement>}
-        style={{ opacity, y }}
+        style={{ ...style, opacity, y }}
         className={className}
       >
         {children}
@@ -106,7 +109,7 @@ function Exit({ as = "div", className, children }: ExitProps) {
   return (
     <motion.div
       ref={ref as RefObject<HTMLDivElement>}
-      style={{ opacity, y }}
+      style={{ ...style, opacity, y }}
       className={className}
     >
       {children}
@@ -233,17 +236,21 @@ export function Hero({ locale }: { locale: Locale }) {
         </p>
       </Exit>
 
-      <div className="relative flex flex-1 flex-col justify-end pt-16">
+      <div className="relative flex flex-1 flex-col justify-end pt-16 lg:pt-6">
+        <Exit className="mb-6">
+          <HeroPortrait name={site.name} />
+        </Exit>
         {/* One copy of the text: crawlers read "Mert Can Bakır. Senior UX/UI Designer" (the {" "} keep words
             apart across block lines); assistive tech gets the clean label instead of letter-by-letter spans. */}
         <h1 id="hero-title" aria-label={`${site.name}, ${site.role[locale]}`} className="display font-semibold">
+          {/* from lg the height counts too, so the portrait, the name and the buttons share one screen */}
           <span
-            className="block text-[clamp(3.6rem,12.2vw,11.5rem)] leading-[0.84] max-sm:text-[19vw]"
+            className="block text-[clamp(3.6rem,12.2vw,11.5rem)] leading-[0.84] max-sm:text-[19vw] lg:text-[length:min(12.2vw,11.5rem,17svh)]"
           >
-            <Exit as="span" className="block whitespace-nowrap">
+            <Exit as="span" className="block whitespace-nowrap" style={opticalMargin(lineOne)}>
               {letters(lineOne, NAME_START_MS)}
             </Exit>{" "}
-            <Exit as="span" className="block whitespace-nowrap">
+            <Exit as="span" className="block whitespace-nowrap" style={opticalMargin(lineTwo)}>
               {letters(lineTwo, lineTwoStart)}
               <span
                 className="rise inline-block text-accent"
@@ -255,8 +262,8 @@ export function Hero({ locale }: { locale: Locale }) {
           </span>{" "}
           <Exit as="span" className="mt-3 block">
             <span
-              className="rise-y block pl-[0.4vw] text-[clamp(1.6rem,4.4vw,3.6rem)] tracking-[-0.02em] text-white/90"
-              style={d(120, "16px")}
+              className="rise-y block text-[clamp(1.6rem,4.4vw,3.6rem)] lg:text-h2 tracking-[-0.02em] text-white/90"
+              style={{ ...d(120, "16px"), ...opticalMargin(site.role[locale]) }}
             >
               {site.role[locale]}
             </span>
@@ -264,7 +271,7 @@ export function Hero({ locale }: { locale: Locale }) {
         </h1>
       </div>
 
-      <Exit className="relative mt-10 lg:mt-14">
+      <Exit className="relative mt-10">
         <div
           className="rise-y flex flex-wrap items-end justify-between gap-6"
           style={d(200, "16px")}

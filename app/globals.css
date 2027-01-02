@@ -197,6 +197,13 @@
 .panel { border-radius: var(--radius-panel); overflow: clip; }
 .hero-h { min-height: calc(100svh - var(--header-h) - var(--safe-top) - var(--frame) * 2); }
 
+/* The hero portrait spans two of the six layout columns and the gutter between them. On the twelve-column
+   grid that would outweigh the name, so it has a fixed size there. */
+.hero-portrait { width: calc((100% - (var(--cols) - 1) * var(--gutter)) / var(--cols) * 2 + var(--gutter)); }
+@media (min-width: 1024px) {
+  .hero-portrait { width: 128px; }
+}
+
 /* Home sections straight on the page grey. When one follows another there is no panel edge between them: one gap, not two. */
 .on-page { padding-block: var(--spacing-section); }
 .on-page + .on-page { padding-top: 0; }
