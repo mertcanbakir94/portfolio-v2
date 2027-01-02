@@ -243,7 +243,7 @@ export function Hero({ locale }: { locale: Locale }) {
         <h1 id="hero-title" aria-label={`${site.name}, ${site.role[locale]}`} className="display font-semibold">
           {/* from lg the height counts too, so the portrait, the name and the buttons share one screen */}
           <span
-            className="block text-[clamp(3.6rem,12.2vw,11.5rem)] leading-[0.84] max-sm:text-[19vw] lg:text-[length:min(var(--text-display),13.5svh)]"
+            className="block text-[clamp(3.6rem,12.2vw,11.5rem)] leading-[0.84] max-sm:text-[19vw] lg:text-[length:min(12.2vw,11.5rem,17svh)]"
           >
             <Exit as="span" className="block whitespace-nowrap">
               {letters(lineOne, NAME_START_MS)}

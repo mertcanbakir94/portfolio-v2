@@ -8,8 +8,8 @@ import portrait from "@/assets/portrait.webp";
 const TOUCH_LINGER_MS = 1200;
 
 /**
- * The portrait above the name: a circle exactly two layout columns wide, so its edges sit on the
- * column guides. Grey at rest, in colour under the mouse or a finger.
+ * The portrait above the name: a circle two layout columns wide on phones and tablets, so its edges
+ * sit on the column guides, and 128px from lg (.hero-portrait in globals.css). Grey at rest, in colour under the mouse or a finger.
  * Pointer events rather than :hover: a touch screen has no hover, and its browsers leave :hover
  * stuck after a tap.
  */
