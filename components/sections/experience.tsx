@@ -1,3 +1,4 @@
+import { OpticalText } from "@/components/ui/optical-text";
 import { projectChip, type PublishedProject } from "@/lib/career";
 import type { Locale } from "@/lib/i18n/config";
 import { getSiteContent, getSiteDict } from "@/lib/site-content/server";
@@ -23,7 +24,7 @@ export async function Experience({ locale }: { locale: Locale }) {
           <TextReveal as="h2" text={t.title} className="display text-display font-semibold" />
           {/* The title's descenders ("p") hang ~0.16em below its tight line box — clear them, scaled to the title size. */}
           <p className="display mt-[calc(var(--text-display)*0.3)] text-[clamp(1.6rem,4.5vw,2.75rem)] font-semibold text-fg/50">
-            {t.since}
+            <OpticalText text={t.since} />
           </p>
         </div>
         {/* No LinkedIn address in the settings: no button, rather than a link to nowhere. */}
@@ -46,7 +47,7 @@ export async function Experience({ locale }: { locale: Locale }) {
               </p>
               <div className="col-span-6 sm:col-span-4 lg:col-span-5">
                 <h3 className="text-[clamp(1.6rem,1rem+1.5vw,2.25rem)] font-semibold leading-[1.05] tracking-[-0.02em]">
-                  {r.company}
+                  <OpticalText text={r.company} />
                 </h3>
                 <p className="mt-1.5 font-medium">{r.title[locale]}</p>
               </div>

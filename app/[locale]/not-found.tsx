@@ -1,5 +1,6 @@
 "use client";
 
+import { opticalMargin } from "@/lib/optical-margin";
 import { usePathname } from "next/navigation";
 import { DEFAULT_LOCALE, isLocale } from "@/lib/i18n/config";
 import { useSiteDict } from "@/components/providers/site-content";
@@ -12,7 +13,7 @@ export default function NotFound() {
 
   return (
     <section aria-labelledby="nf-title" data-surface="dark" className="panel grain hero-h relative flex flex-col items-start justify-end bg-panel text-white frame pb-12">
-      <h1 id="nf-title" className="display text-hero font-semibold">
+      <h1 id="nf-title" className="display text-hero font-semibold" style={opticalMargin("404")}>
         404<span className="text-accent">.</span>
       </h1>
       <p className="mt-4 max-w-md text-lead text-white/80">{t.lead}</p>

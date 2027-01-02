@@ -1,5 +1,6 @@
 "use client";
 
+import { OpticalText } from "@/components/ui/optical-text";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { loadCaseStudyAction } from "@/app/[locale]/work/actions";
 import type { Locale } from "@/lib/i18n/config";
@@ -106,7 +107,7 @@ export function CaseStudyPending({ card, locale, status, onRetry, onClose }: Pen
           <span>{card.platforms[locale].join(" · ")}</span>
         </p>
         <h2 id="sheet-title" className="display mt-5 text-[clamp(2.5rem,8vw,6.5rem)] font-semibold">
-          {card.title[locale]}
+          <OpticalText text={card.title[locale]} />
         </h2>
         <p className="mt-5 max-w-2xl text-sublead">{card.summary[locale]}</p>
       </header>

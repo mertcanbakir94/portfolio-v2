@@ -1,3 +1,4 @@
+import { opticalFigureMargin } from "@/lib/optical-margin";
 import { localizeAffixes, type Locale } from "@/lib/i18n/config";
 import { getSiteContent, getSiteDict } from "@/lib/site-content/server";
 import { Reveal } from "@/components/ui/reveal";
@@ -27,7 +28,10 @@ export async function Approach({ locale }: { locale: Locale }) {
         {stats.map((s, i) => (
           <Reveal key={`${i}-${s.label.en}`} delay={i * 0.07}>
             <dt className="sr-only">{s.label[locale]}</dt>
-            <dd className="display text-[clamp(2.75rem,7vw,5rem)] font-semibold tabular">
+            <dd
+              className="display text-[clamp(2.75rem,7vw,5rem)] font-semibold tabular"
+              style={opticalFigureMargin(`${localizeAffixes(locale, s.prefix, s.suffix).prefix ?? ""}${s.value}`)}
+            >
               <Counter to={s.value} {...localizeAffixes(locale, s.prefix, s.suffix)} />
             </dd>
             {/* the label is read once, from the <dt> above */}

@@ -1,5 +1,6 @@
 "use client";
 
+import { OpticalSpace, OpticalText } from "@/components/ui/optical-text";
 import { useId, useState, useTransition, type FormEvent } from "react";
 import type { Locale } from "@/lib/i18n/config";
 import { useSiteContent, useSiteDict } from "@/components/providers/site-content";
@@ -144,7 +145,7 @@ export function Contact({ locale }: { locale: Locale }) {
             <TextReveal as="h2" text={t.title} className="display text-display font-semibold" />
           </div>
           <Reveal as="p" className="mt-8 max-w-lg text-h2 font-medium leading-tight tracking-tight" delay={0.1}>
-            {t.lead}
+            <OpticalText text={t.lead} />
           </Reveal>
 
           <Reveal delay={0.15} className="mt-12 flex flex-wrap items-center gap-2">
@@ -175,7 +176,9 @@ export function Contact({ locale }: { locale: Locale }) {
         <Reveal className="lg:col-span-5">
           <div className="rounded-[26px] bg-surface p-5 text-fg sm:p-8">
             <h3 className="text-[clamp(1.6rem,4vw,2.1rem)] font-semibold leading-[1.05] tracking-tight">
-              {t.formTitle} <span className="text-fog-ink">{t.formMuted}</span>
+              <OpticalText text={t.formTitle} />
+              <OpticalSpace before={t.formMuted} />
+              <span className="text-fog-ink"><OpticalText text={t.formMuted} /></span>
             </h3>
 
             {sentTo ? (

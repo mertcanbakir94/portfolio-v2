@@ -1,5 +1,7 @@
 "use client";
 
+import { leftSpace } from "@/lib/optical-margin";
+import { OpticalText } from "@/components/ui/optical-text";
 import { useRef, type ElementType } from "react";
 import { motion, useScroll, useTransform, type MotionValue, type Variants } from "motion/react";
 import { useReducedMotion } from "@/lib/use-reduced-motion";
@@ -50,7 +52,7 @@ export function TextReveal({
 
   if (rm) {
     const Plain = as as ElementType;
-    return <Plain className={className}>{text}</Plain>;
+    return <Plain className={className}><OpticalText text={text} /></Plain>;
   }
 
   return (
@@ -67,7 +69,13 @@ export function TextReveal({
           className="inline-block overflow-hidden"
           // Pad the mask (and cancel it with negative margins) so ascenders,
           // descenders and diacritics — Ş, ç, ğ, İ — aren't clipped at tight line-heights.
-          style={{ verticalAlign: "bottom", padding: `${MASK_TOP} 0 ${MASK_BOTTOM}`, margin: `-${MASK_TOP} 0 -${MASK_BOTTOM}` }}
+          // The side margins line the first letter of every line up with the container's edge: each word is
+          // pulled left by its own empty space, and the word before it makes room for that.
+          style={{
+            verticalAlign: "bottom",
+            padding: `${MASK_TOP} 0 ${MASK_BOTTOM}`,
+            margin: `-${MASK_TOP} ${leftSpace(words[i + 1] ?? "")}em -${MASK_BOTTOM} ${-leftSpace(w)}em`,
+          }}
         >
           <motion.span className="inline-block" variants={wordVariants}>
             {w}
