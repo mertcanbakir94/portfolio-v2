@@ -1,3 +1,5 @@
+import { opticalFigureMargin } from "@/lib/optical-margin";
+import { OpticalText } from "@/components/ui/optical-text";
 import Link from "next/link";
 import type { CSSProperties } from "react";
 import { INDUSTRY_LABEL, type Project } from "@/lib/work-types";
@@ -136,7 +138,7 @@ export function CaseHero({ project: p, locale, headingLevel, variant }: HeroProp
       <header className="frame pb-10 pt-8 sm:pt-12">
         {meta}
         <H level={headingLevel} id="sheet-title" className="display mt-5 text-[clamp(2.5rem,8vw,6.5rem)] font-semibold">
-          {p.title[locale]}
+          <OpticalText text={p.title[locale]} />
         </H>
         <p className="mt-5 max-w-2xl text-sublead">{p.summary[locale]}</p>
       </header>
@@ -167,7 +169,7 @@ export function CaseHero({ project: p, locale, headingLevel, variant }: HeroProp
       </nav>
       <div className="mt-16 sm:mt-24">{meta}</div>
       <H level={headingLevel} className="display mt-5 text-[clamp(2.75rem,9vw,8rem)] font-semibold">
-        {p.title[locale]}
+        <OpticalText text={p.title[locale]} />
         <span className="text-accent">.</span>
       </H>
       <p className="mt-6 max-w-2xl text-sublead text-white/85">{p.summary[locale]}</p>
@@ -196,11 +198,11 @@ function Chapter({ group, total, project: p, locale, base }: ChapterProps) {
       <div className="frame">
         <div className="border-t border-line-ink pt-6 sm:pt-8">
           <p aria-hidden className="display flex items-start gap-1.5 font-semibold tabular">
-            <span className="text-[clamp(3.75rem,2.2rem+6.5vw,7.5rem)] leading-[0.8] text-accent">{pad2(group.index)}</span>
+            <span className="text-[clamp(3.75rem,2.2rem+6.5vw,7.5rem)] leading-[0.8] text-accent" style={opticalFigureMargin(pad2(group.index))}>{pad2(group.index)}</span>
             <span className="text-[clamp(1rem,0.85rem+0.5vw,1.375rem)] leading-none tracking-[-0.02em] text-fog-ink">/{pad2(total)}</span>
           </p>
           <H level={level(base, 1)} id={`${id}-title`} className="display mt-4 text-[clamp(2.5rem,1.5rem+3.8vw,4.75rem)] font-semibold sm:mt-5">
-            {CHAPTER_LABEL[group.chapter][locale]}
+            <OpticalText text={CHAPTER_LABEL[group.chapter][locale]} />
           </H>
         </div>
       </div>

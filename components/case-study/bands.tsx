@@ -1,3 +1,5 @@
+import { opticalFigureMargin } from "@/lib/optical-margin";
+import { OpticalSpace, OpticalText } from "@/components/ui/optical-text";
 import { CaseImage } from "@/components/case-study/case-image";
 import Link from "next/link";
 import type { CSSProperties, ReactNode } from "react";
@@ -60,7 +62,7 @@ function TwoTone({ text, muted, breakMuted }: TwoToneProps) {
       <TextReveal as="span" text={text} />
       {muted && (
         <>
-          {breakMuted ? <br /> : " "}
+          {breakMuted ? <br /> : <OpticalSpace before={muted} />}
           <TextReveal as="span" text={muted} className={MUTED} delay={text.split(" ").length * WORD_STAGGER} />
         </>
       )}
@@ -267,7 +269,7 @@ function BandsHero({ project: p, theme, locale, headingLevel, page }: HeroProps)
           </p>
           {/* a long name is set smaller, so it and its full stop stay inside the column instead of running under the cover render */}
           <H level={headingLevel} id={page ? undefined : "sheet-title"} className="display mt-5 text-[length:min(clamp(2.75rem,9vw,8rem),calc(100cqw/var(--title-ems)))] font-semibold">
-            {p.title[locale]}
+            <OpticalText text={p.title[locale]} />
             <span className="text-[color:var(--case-accent)]">.</span>
           </H>
           <p className={`mt-6 max-w-2xl text-sublead ${dim("opacity-90")}`}>{p.summary[locale]}</p>
@@ -466,7 +468,7 @@ function FactsBand({ project: p, theme, locale }: BandBaseProps) {
               // label first for assistive tech, number first for the eye; from lg a hairline separates the columns
               <Reveal key={s.label.en} delay={i * ITEM_STAGGER} className="flex flex-col-reverse gap-2 lg:border-l lg:border-line-ink lg:pl-7 lg:first:border-l-0 lg:first:pl-0">
                 <dt className="text-sm text-fog-ink">{s.label[locale]}</dt>
-                <dd className="m-0 text-[clamp(2.5rem,1.85rem+2.6vw,4.25rem)] font-semibold leading-[0.95] tracking-[-0.02em] tabular">
+                <dd className="m-0 text-[clamp(2.5rem,1.85rem+2.6vw,4.25rem)] font-semibold leading-[0.95] tracking-[-0.02em] tabular" style={opticalFigureMargin(s.value)}>
                   <StatValue value={s.value} />
                 </dd>
               </Reveal>
@@ -559,7 +561,7 @@ function OverviewBand({ project: p, role, theme, locale, base }: OverviewProps) 
           <H level={level(base, 1)} id={`${id}-title`} className={TAG}>
             {CHAPTER_LABEL.overview[locale]}
           </H>
-          <p className="mt-5 max-w-[26ch] text-[clamp(1.5rem,1.05rem+1.9vw,2.6rem)] font-semibold leading-[1.12] tracking-[-0.02em]">{p.glance.challenge[locale]}</p>
+          <p className="mt-5 max-w-[26ch] text-[clamp(1.5rem,1.05rem+1.9vw,2.6rem)] font-semibold leading-[1.12] tracking-[-0.02em]"><OpticalText text={p.glance.challenge[locale]} /></p>
         </div>
         {role && (
           <div className="flex flex-col gap-5 lg:col-span-5 lg:pt-12">

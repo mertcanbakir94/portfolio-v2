@@ -1,3 +1,4 @@
+import { OpticalText } from "@/components/ui/optical-text";
 import Link from "next/link";
 import type { Locale } from "@/lib/i18n/config";
 import { getDict } from "@/lib/i18n/dictionary";
@@ -39,7 +40,7 @@ export function LockedCaseStudy({ card, locale }: LockedCaseStudyProps) {
           <section aria-labelledby="locked-title" className="flex flex-col justify-center rounded-[26px] bg-surface p-5 sm:p-8 lg:col-span-5">
             <LockBadge />
             <h2 id="locked-title" className="mt-5 text-[clamp(1.6rem,4vw,2.1rem)] font-semibold leading-[1.05] tracking-tight">
-              {t.title}
+              <OpticalText text={t.title} />
             </h2>
             <p className="mt-3 text-[0.9375rem] leading-snug text-fg/75">{t.lead}</p>
             <UnlockOnPage slug={card.slug} locale={locale} />

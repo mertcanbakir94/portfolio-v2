@@ -1,5 +1,6 @@
 "use client";
 
+import { opticalMargin } from "@/lib/optical-margin";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, type RefObject } from "react";
@@ -265,6 +266,7 @@ export function Header({ locale }: { locale: Locale }) {
                         className={`display flex items-center justify-between gap-4 py-5 text-h1 font-semibold leading-[1.05] transition-colors duration-300 hover:text-white ${
                           isActive ? "text-white" : "text-white/70"
                         }`}
+                        style={opticalMargin(t.nav[id])}
                       >
                         {t.nav[id]}
                         <span

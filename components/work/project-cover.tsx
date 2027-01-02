@@ -1,3 +1,4 @@
+import { OpticalText } from "@/components/ui/optical-text";
 import Image from "next/image";
 import { coverImages, type Motif, type Project } from "@/lib/work-types";
 import { isDarkHex } from "@/lib/color";
@@ -105,7 +106,7 @@ export function ProjectCover({
       )}
       {showTitle && cover.subtitle && (
         <div aria-hidden className={`absolute inset-x-0 bottom-0 flex flex-col ${hero ? "p-6 sm:p-10" : LOCKUP_PAD} ${wide ? LOCKUP_PAD_WIDE : ""}`}>
-          <span className={`display font-semibold ${hero ? "text-[clamp(2.5rem,8vw,7rem)]" : LOCKUP_TITLE} ${wide ? LOCKUP_TITLE_WIDE : ""}`}>{project.title[locale]}</span>
+          <span className={`display font-semibold ${hero ? "text-[clamp(2.5rem,8vw,7rem)]" : LOCKUP_TITLE} ${wide ? LOCKUP_TITLE_WIDE : ""}`}><OpticalText text={project.title[locale]} /></span>
           <span className={`${LOCKUP_SUBTITLE} ${wide ? LOCKUP_SUBTITLE_WIDE : ""}`}>{cover.subtitle[locale]}</span>
         </div>
       )}
@@ -119,7 +120,7 @@ export function ProjectCover({
             hero ? "text-[clamp(2.5rem,8vw,7rem)]" : "text-[clamp(1.9rem,4.2vw,3.25rem)]"
           }`}
         >
-          {project.title[locale]}
+          <OpticalText text={project.title[locale]} />
         </span>
       </div>
       )}

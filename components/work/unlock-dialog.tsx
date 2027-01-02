@@ -1,5 +1,6 @@
 "use client";
 
+import { OpticalText } from "@/components/ui/optical-text";
 import { useEffect, useId, useRef, type MouseEvent, type SyntheticEvent } from "react";
 import { createPortal } from "react-dom";
 import { motion } from "motion/react";
@@ -97,7 +98,7 @@ export function UnlockDialog({ card, locale, returnFocusTo, onClose, onUnlocked 
           </button>
           <LockBadge />
           <h2 id={titleId} className="mt-5 pr-10 text-[clamp(1.6rem,4vw,2.1rem)] font-semibold leading-[1.05] tracking-tight">
-            {card.title[locale]}
+            <OpticalText text={card.title[locale]} />
           </h2>
           <p id={leadId} className="mt-3 text-[0.9375rem] leading-snug text-fg/75">
             {t.lead}

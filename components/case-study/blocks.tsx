@@ -1,3 +1,4 @@
+import { opticalFigureMargin } from "@/lib/optical-margin";
 import { CaseImage } from "@/components/case-study/case-image";
 import { localizePercent, type Locale } from "@/lib/i18n/config";
 import { getDict } from "@/lib/i18n/dictionary";
@@ -95,7 +96,7 @@ export function BlockView({ block: b, locale, itemLevel }: BlockProps) {
         <ul className={`grid gap-[var(--gutter)] ${b.items.length === 4 ? "sm:grid-cols-2 lg:grid-cols-4" : b.items.length >= 3 ? "md:grid-cols-3" : "sm:grid-cols-2"}`}>
           {b.items.map((m, i) => (
             <Reveal as="li" key={m.label.en} delay={i * 0.06} className={`${CARD} flex flex-col justify-between gap-5`}>
-              {m.value && <span className="display text-[clamp(2.5rem,6vw,4.25rem)] font-semibold tabular">{localizePercent(m.value, locale)}</span>}
+              {m.value && <span className="display text-[clamp(2.5rem,6vw,4.25rem)] font-semibold tabular" style={opticalFigureMargin(localizePercent(m.value, locale))}>{localizePercent(m.value, locale)}</span>}
               <span className={m.value ? "text-[0.9375rem] text-fg/75" : "text-lg font-medium leading-snug"}>{m.label[locale]}</span>
             </Reveal>
           ))}

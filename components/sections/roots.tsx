@@ -1,3 +1,4 @@
+import { opticalMargin } from "@/lib/optical-margin";
 import type { Locale } from "@/lib/i18n/config";
 import { getSiteContent, getSiteDict } from "@/lib/site-content/server";
 import { Reveal } from "@/components/ui/reveal";
@@ -27,7 +28,7 @@ export async function Roots({ locale }: { locale: Locale }) {
       <div className="mt-16 grid gap-[var(--gutter)] lg:grid-cols-2">
         <Reveal className="flex flex-col rounded-[20px] bg-ink-3 p-6 sm:p-8">
           <h3 className="text-[1.5rem] font-semibold tracking-tight">{t.products}</h3>
-          <p className="display mt-6 text-[clamp(4rem,10vw,7.5rem)] font-semibold leading-none">
+          <p className="display mt-6 text-[clamp(4rem,10vw,7.5rem)] font-semibold leading-none" style={opticalMargin(figure.value)}>
             {figure.value}
             {figure.suffix && <span className="text-accent">{figure.suffix}</span>}
           </p>
